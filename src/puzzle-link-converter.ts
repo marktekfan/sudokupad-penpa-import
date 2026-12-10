@@ -9,6 +9,7 @@ import { ConverterError } from './converter-error';
 import { type FlagValues } from './converter-flags';
 import { fpuzHasDynamicFog, convertDynamicFog } from './foglink-feature';
 import { gtag } from './gtag';
+import { reducePuzzleData } from './puzzle-reduce';
 
 const reFpuzzlesUrl = /^\s*(http[s]?:\/\/)?([a-z]+\.)?f-puzzles.com\/.*\?load=(?<fpuzzleid>[^&]+)/;
 const reSudokuPadUrl = /^\s*(?<puzzleid>sudokupad:\/\/puzzle\/(.+))/;
@@ -185,6 +186,10 @@ function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues): boolean
 
 	if (flags.foglink) {
 		anyUpdate ||= convertDynamicFog(puzzle);
+	}
+
+	if (flags.reducedata) {
+		anyUpdate ||= reducePuzzleData(puzzle);
 	}
 
 	return anyUpdate;
