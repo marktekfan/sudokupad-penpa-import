@@ -1,7 +1,7 @@
 import { Puzzlink } from './puzzlink';
 import { Zlib } from './zlib-raw';
 import { Puzzle_square as _Puzzle_square, Puzzle_sudoku as _Puzzle_sudoku, Puzzle_kakuro as _Puzzle_kakuro, Stack } from './penpa-puzzle';
-import { Swal } from '../Swal';
+import { Swal } from './Swal';
 import { Color } from '../penpa-style';
 import { PenpaPuzzle } from './penpa-puzzle';
 
