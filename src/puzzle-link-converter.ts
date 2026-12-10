@@ -7,7 +7,7 @@ import { SclPuzzle } from './sclpuzzle';
 import { expandTinyUrlAsync } from './tinyurl';
 import { ConverterError } from './converter-error';
 import { type FlagValues } from './converter-flags';
-import { fpuzHasRemoteFog, convertRemoteFog, convertRemoteFogPuzzleId } from './foglink-feature';
+import { fpuzHasDynamicFog, convertDynamicFog } from './foglink-feature';
 import { gtag } from './gtag';
 
 const reFpuzzlesUrl = /^\s*(http[s]?:\/\/)?([a-z]+\.)?f-puzzles.com\/.*\?load=(?<fpuzzleid>[^&]+)/;
@@ -33,37 +33,37 @@ export async function convertPuzzleAsync(input: string, flags: FlagValues) {
 
 	// Penpa+ url format
 	if (PenpaLoader.isPenpaUrl(url)) {
-		let puzzle = new PenpaToSclConverter(flags).convertPenpaToScl(url);
-		if (!puzzle) throw new ConverterError('Unexpected error occured during Penpa conversion. Please contact MarkTekfan');
-		if (flags.foglink) {
-			convertRemoteFog(puzzle);
-		}
-		let settings = Object.entries(puzzle.settings || {})
+		let sclpuzzle = new PenpaToSclConverter(flags).convertPenpaToScl(url);
+		if (!sclpuzzle) throw new ConverterError('Unexpected error occured during Penpa conversion. Please contact MarkTekfan');
+
+		convertPuzzleData(sclpuzzle, flags);
+
+		let settings = Object.entries(sclpuzzle.settings || {})
 			.map(([k, v]) => `setting-${k}=${v}`)
 			.join('&');
-		delete puzzle.settings;
+		delete sclpuzzle.settings;
 		gtag('event', 'convert_penpa', {
 			'settings': settings
 		});
-		return encodeSCLPuz(puzzle) + (settings ? '?' + settings : '');
+		return encodeSCLPuz(sclpuzzle) + (settings ? '?' + settings : '');
 	}
 
 	// f-puzzles url format
 	if (reFpuzzlesUrl.test(url)) {
 		let { fpuzzleid } = url.match(reFpuzzlesUrl)!.groups!;
-		if (flags.fpuzzles2scl || (flags.foglink && fpuzHasRemoteFog(fpuzzleid))) {
-			let puzzle = loadFPuzzle.parseFPuzzle(fpuzzleid) as SclPuzzle;
-			if (flags.foglink) {
-				convertRemoteFog(puzzle);
-			}
-			let settings = Object.entries(puzzle.settings || {})
+		if (flags.fpuzzles2scl || (flags.foglink && fpuzHasDynamicFog(fpuzzleid))) {
+			let sclpuzzle = loadFPuzzle.parseFPuzzle(fpuzzleid) as SclPuzzle;
+
+			convertPuzzleData(sclpuzzle, flags);
+
+			let settings = Object.entries(sclpuzzle.settings || {})
 				.map(([k, v]) => `setting-${k}=${v}`)
 				.join('&');
-			delete puzzle.settings;
+			delete sclpuzzle.settings;
 			gtag('event', 'convert_fpuzzles', {
 				'settings': settings
 			});
-			return encodeSCLPuz(puzzle) + (settings ? '?' + settings : '');
+			return encodeSCLPuz(sclpuzzle) + (settings ? '?' + settings : '');
 		} else {
 			gtag('event', 'convert_fpuzzles');
 			return 'fpuzzles' + fpuzzleid;
@@ -73,18 +73,14 @@ export async function convertPuzzleAsync(input: string, flags: FlagValues) {
 	// sudokupad link format
 	if (reSudokuPadUrl.test(url)) {
 		let { puzzleid } = url.match(reSudokuPadUrl)!.groups!;
-		if (flags.foglink) {
-			puzzleid = await convertRemoteFogPuzzleId(puzzleid);
-		}
+		puzzleid = await convertPuzzleDataPuzzleId(puzzleid, flags);
 		return puzzleid;
 	}
 
 	// sudokupad.app url format
 	if (reCtc.test(url)) {
 		let { puzzleid } = url.match(reCtc)!.groups!;
-		if (flags.foglink) {
-			puzzleid = await convertRemoteFogPuzzleId(puzzleid);
-		}
+		puzzleid = await convertPuzzleDataPuzzleId(puzzleid, flags);
 		return puzzleid;
 	}
 
@@ -95,6 +91,7 @@ export async function convertPuzzleAsync(input: string, flags: FlagValues) {
 
 	// JSON format, should be scl or f-puzzles content
 	if (url.includes('{')) {
+		// Remove leading and trailing whitespace and quotes from the JSON string
 		let json = url.replace(/^[\s'"]+/, '').replace(/[\s'"]+$/, '');
 
 		try {
@@ -105,11 +102,14 @@ export async function convertPuzzleAsync(input: string, flags: FlagValues) {
 				puzzle = JSON.parse(unzip(json));
 			}
 
-			if (flags.foglink) {
-				convertRemoteFog(puzzle as any);
+			if (isFPuzzlesFormat(puzzle)) {
+				if (flags?.fpuzzles2scl) {
+					puzzle = loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
+				}
 			}
 
 			gtag('event', 'convert_json');			
+			convertPuzzleData(puzzle as any, flags);
 			return convertToPuzzleId(puzzle, flags);
 
 		} catch (ex: any) {
@@ -150,3 +150,43 @@ export function convertToPuzzleId(puzzle: any, flags?: FlagValues): string {
 
 	throw new ConverterError('Not a SudokuPad or f-puzzles JSON puzzle format');
 }
+
+async function convertPuzzleDataPuzzleId(puzzleId: string, flags: FlagValues) : Promise<string> {
+	const { isRemotePuzzleId, parsePuzzleData, fetchPuzzle } = PuzzleLoader;
+	if (isRemotePuzzleId(puzzleId)) {
+		try {
+			// expand short puzzleid
+			puzzleId = await fetchPuzzle(puzzleId) ?? puzzleId;
+			if (!puzzleId || isRemotePuzzleId(puzzleId)) {
+				return puzzleId;
+			}
+		} catch (err) {
+			return puzzleId;
+		}
+	}
+
+	let puzzle = await parsePuzzleData(puzzleId) as SclPuzzle;
+
+	var anyUpdate = convertPuzzleData(puzzle, flags);
+	if (!anyUpdate	) {
+		return puzzleId; // No changes, return original puzzleId
+	}
+	
+	let settings = Object.entries(puzzle.settings || {}).map(([k, v]) => `setting-${k}=${v}`).join('&');
+	delete puzzle.settings;
+
+	puzzleId = encodeSCLPuz(JSON.stringify(puzzle)) + (settings ? '?' + settings : '');
+	return puzzleId;
+}
+
+function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues): boolean
+{
+	var anyUpdate = false;
+
+	if (flags.foglink) {
+		anyUpdate ||= convertDynamicFog(puzzle);
+	}
+
+	return anyUpdate;
+}
+

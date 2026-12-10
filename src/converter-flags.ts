@@ -8,7 +8,7 @@ const flagDescriptions = {
 	useClipPath: { defaultValue: false, title: 'Use clip-path for Penpa shapes', hidden: true },
 	debug: { defaultValue: false, title: 'Add Penpa debug info to puzzle' },
 	fpuzzles2scl: { defaultValue: false, title: 'Convert f-puzzles to SCL format' },
-	foglink: { defaultValue: true, title: 'Convert Remote-Fog cages', persist: true },
+	foglink: { defaultValue: true, title: 'Detect and convert Dynamic-Fog cages', persist: true },
 } as const;
 
 export type FlagName = keyof typeof flagDescriptions;
