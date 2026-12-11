@@ -1,6 +1,6 @@
 import { useAppState, type AppAction } from '@/stores/appState';
 import { ConverterFlags, type FlagName } from '@/converter-flags';
-import { convertPuzzleAsync } from '@/puzzle-link-converter';
+import { convertPuzzleAsync, isFPuzzlesFormat } from '@/puzzle-link-converter';
 import { ConverterError } from '@/converter-error';
 import { PuzzleLoader } from '@/sudokupad/puzzleloader';
 import { loadFPuzzle } from '@/sudokupad/fpuzzlesdecoder';
@@ -97,9 +97,13 @@ export function usePuzzleConverter() {
 				// 	break;
 
 				case 'edit-metadata':
-					const puzzle = await ConvertPuzzleId(puzzleId);
-					appState.metadata = getMetadata(puzzle);
-					appState.metadata.dialogVisible = true;
+					var puzzle = await ConvertPuzzleId(puzzleId);
+					// Always convert f-puzzles format to SCL format after metadata editing
+					if (isFPuzzlesFormat(puzzle)) {
+						puzzle = loadFPuzzle.parseFPuzzle(puzzle);
+					}
+					const metadata = getMetadata(puzzle);
+					appState.metadataState = {sourcePuzzle: puzzle, metadata, dialogVisible: true};
 
 					appState.selectedAction = _lastActionSelection ?? 'open';
 					break;

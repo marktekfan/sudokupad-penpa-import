@@ -8,6 +8,7 @@ import { expandTinyUrlAsync } from './tinyurl';
 import { ConverterError } from './converter-error';
 import { type FlagValues } from './converter-flags';
 import { fpuzHasDynamicFog, convertDynamicFog } from './foglink-feature';
+import { convertMetadata } from './edit-metadata';
 import { gtag } from './gtag';
 import { reducePuzzleData } from './puzzle-reduce';
 
@@ -186,6 +187,13 @@ function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues): boolean
 
 	if (flags.foglink) {
 		anyUpdate ||= convertDynamicFog(puzzle);
+	}
+
+	if (flags.metadata) {
+		// Convert only when not f-puzzles format or when forced to SCL format
+		if (!isFPuzzlesFormat(puzzle) || flags.fpuzzles2scl) {
+			anyUpdate ||= convertMetadata(puzzle);
+		}
 	}
 
 	if (flags.reducedata) {

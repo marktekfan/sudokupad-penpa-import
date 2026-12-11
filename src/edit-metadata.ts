@@ -1,31 +1,28 @@
-import { isFPuzzlesFormat } from '@/puzzle-link-converter';
-import { loadFPuzzle } from './sudokupad/fpuzzlesdecoder';
 import type { SclPuzzle } from './sclpuzzle';
 
 export interface Metadata {
-	sourcePuzzle: SclPuzzle;
 	title: string;
 	author: string;
 	rules: string;
 	solution: string;
 	msgcorrect: string;
-	dialogVisible?: boolean;
 }
 
-export function getMetadata(puzzle: any): Metadata {
-	if (isFPuzzlesFormat(puzzle)) {
-		// Always convert f-puzzles format to SCL format
-		puzzle = loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
-	}
+export interface MetadataState {
+	metadata: Metadata;
+	dialogVisible: boolean;
+	sourcePuzzle: SclPuzzle;
+}
 
-	const metadata: Metadata = {
-		sourcePuzzle: puzzle,
-		title: '',
-		author: '',
-		rules: '',
-		solution: '',
-		msgcorrect: '',
-	};
+export function convertMetadata(puzzle: SclPuzzle): boolean {
+    const metadata = getMetadata(puzzle);
+    return updateMetadata(puzzle, metadata);
+}
+
+/// Get metadata from the puzzle, falling back to cage metadata if necessary
+export function getMetadata(puzzle: SclPuzzle): Metadata {
+
+	const metadata = puzzle.metadata as unknown as Metadata ?? {};
 
 	metadata.title = (puzzle.metadata?.title?.toString() || getCageMetaData(puzzle, 'title')) as string;
 	metadata.author = (puzzle.metadata?.author?.toString() || getCageMetaData(puzzle, 'author')) as string;
@@ -36,15 +33,9 @@ export function getMetadata(puzzle: any): Metadata {
 	return metadata;
 }
 
-export function updateMetadata(metadata: Metadata): SclPuzzle {
-	let puzzle = metadata.sourcePuzzle;
-
-	if (!puzzle.metadata) {
-		// Insert metadata after id
-		puzzle = metadata.sourcePuzzle = Object.assign({id: puzzle.id, metadata: {}}, puzzle);
-	}
-
-	removeMetadataCages(puzzle);
+export function updateMetadata(puzzle: SclPuzzle, metadata: Metadata): boolean {	
+	var anyUpdate = removeMetadataCages(puzzle);
+	ensureMetadataPropery(puzzle);
 	puzzle.metadata!.title = metadata.title.trim();
 	puzzle.metadata!.author = metadata.author.trim();
 	puzzle.metadata!.rules = metadata.rules.trim();
@@ -55,10 +46,25 @@ export function updateMetadata(metadata: Metadata): SclPuzzle {
 	if (!puzzle.metadata!.msgcorrect) delete puzzle.metadata!.msgcorrect;
 	if (!puzzle.metadata!.solution) delete puzzle.metadata!.solution;
 
-	return puzzle;
+	return anyUpdate;
 }
 
-const reMetaTags = /^(.+?):\s*([\s\S]+)/m;
+// Insert metadata after id
+function ensureMetadataPropery(puzzle: SclPuzzle) {
+	// Clone puzzle and temporarily remove all properties to re-insert metadata after id
+    var clone = Object.assign({}, puzzle);
+    Object.keys(puzzle).forEach(function (k) {
+        if (puzzle.hasOwnProperty(k)) {
+			delete puzzle[k as keyof SclPuzzle];
+		}
+    });
+    puzzle.id = clone.id; // re-add id first
+    puzzle.metadata = clone.metadata; // then metadata
+    Object.assign(puzzle, clone); // restore other properties
+	puzzle.metadata ??= {}; // Ensure metadata exists as object
+}
+
+const reMetaTags = /^(.+?):\s*([\s\S]+)/m; // Regular expression to match metadata tags in cage values
 
 function getCageMetaData(puzzle: SclPuzzle, key: string): string {
 	for (let cage of puzzle.cages || []) {
@@ -72,16 +78,21 @@ function getCageMetaData(puzzle: SclPuzzle, key: string): string {
 	return '';
 }
 
-function removeMetadataCages(puzzle: SclPuzzle) {
+
+function removeMetadataCages(puzzle: SclPuzzle): boolean{
+	const metadataNames = ['title', 'author', 'rules', 'solution', 'msgcorrect'];
+	var update = false;
 	let cages = puzzle.cages || [];
 	for (let i = cages.length - 1; i >= 0; i--) {
 		const cage = cages[i];
 		if ((cage.cells || []).length === 0) {
 			let [_, metaName, _metaVal] = String(cage.value || '').match(reMetaTags) || [];
-			if (['title', 'author', 'rules', 'solution', 'msgcorrect'].includes(metaName)) {
+			if (metadataNames.includes(metaName)) {
 				// Remove cage with metadata
 				cages.splice(i, 1);
+				update = true;
 			}
 		}
 	}
+	return update;
 }

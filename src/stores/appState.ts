@@ -1,5 +1,5 @@
 import { useAppearance } from '@/composables/useAppearance';
-import type { Metadata } from '@/edit-metadata';
+import type { MetadataState } from '@/edit-metadata';
 import { useStorage } from '@vueuse/core';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
@@ -15,7 +15,7 @@ export const useAppState = defineStore('AppState', () => {
 	const selectedAction = ref<AppAction>('open');
 	const selectedFlags = ref<string[]>([]);
 	const testMode = ref(false);
-	const metadata = ref<Metadata>();
+	const metadataState = ref<MetadataState>();
 
 	const settingsVisible = useStorage('settingsVisible', false);
 
@@ -44,7 +44,7 @@ export const useAppState = defineStore('AppState', () => {
 
 		testMode,
 
-		metadata,
+		metadataState,
 
 		settingsVisible,
 		appearance,

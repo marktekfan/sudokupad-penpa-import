@@ -9,6 +9,7 @@ const flagDescriptions = {
 	debug: { defaultValue: false, title: 'Add Penpa debug info to puzzle' },
 	fpuzzles2scl: { defaultValue: false, title: 'Convert f-puzzles to SCL format' },
 	foglink: { defaultValue: true, title: 'Detect and convert Dynamic-Fog cages', persist: true },
+	metadata: { defaultValue: true, title: 'Convert to Metadata', persist: true },
 	reducedata: { defaultValue: true, title: 'Remove redundant puzzle data' },
 } as const;
 

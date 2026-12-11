@@ -5,11 +5,10 @@
 ## BUGFIX
 
 -   Detect foglight cages for rotated boards
+-   
 
 ## FEATURES
 
--   Metadata editor
--   Convert f-puzzle to scl
 -   Detect mutiple grids
 
 ## NOT IMPLEMENTED
