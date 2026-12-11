@@ -25,7 +25,7 @@
     "primevue": "^4.0.4",
     "prismjs": "^1.29.0",
     "tinycolor2": "^1.6.0",
-    "vue": "^3.4.37",
+    "vue": "^3.5.47",
     "zlibjs": "^0.3.1"
   },
   "devDependencies": {

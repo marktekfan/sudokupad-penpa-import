@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { MetadataState } from '@/edit-metadata';
 
+const model = defineModel<MetadataState>({ default: () => ({} as MetadataState) });
 const emit = defineEmits(['update']);
-
-const model = defineModel<MetadataState>({ default: {} });
 
 function saveClick() {
 	close();
