@@ -15,6 +15,7 @@ import type { MetadataState } from '@/edit-metadata';
 import { updateMetadata } from '@/edit-metadata';
 import stringifyPretty from 'json-stringify-pretty-compact';
 import { gtag } from '@/gtag.js';
+import { ConverterError } from '@/converter-error.ts';
 
 const appState = useAppState();
 const { converterTargets } = appState;
@@ -37,7 +38,7 @@ onMounted(async () => {
 		appState.inputUrl = url;
 	} else if (hash && hash.length > 25) {
 		appState.inputUrl = hash;
-		await convertPuzzle({redirect: true});
+		await onConvertPuzzle({redirect: true});
 	}
 
 	let port = urlParams.get('port');
@@ -66,9 +67,7 @@ const converterActions: AppActionItem[] = [
 	{ name: 'Open in new tab', value: 'open' },
 	{ name: 'Create URL', value: 'create-url' },
 	{ name: 'Generate Short URL', value: 'create-short-url' },
-	/*
-	{ name: "Create short TinyPuz.com", value: "create-tinyurl" },
-	*/
+	// { name: "Create short TinyPuz.com", value: "create-tinyurl" },
 	{ name: '──────────', value: '-', disabled: true },
 	{ name: 'Convert to JSON', value: 'convert-tojson' },
 	{ name: 'Edit Metadata', value: 'edit-metadata' },
@@ -81,10 +80,9 @@ const flagDescriptions = ConverterFlags.FlagDescriptions();
 const converterFlags = new ConverterFlags();
 
 const btnConvert = ref<HTMLButtonElement>(null!);
-// const inputTextArea = ref<HTMLTextAreaElement>(null!);
 const outputTextArea = ref<HTMLTextAreaElement>(null!);
+
 watch(outputUrl, () => {
-	//console.log(unrefElement(output.value));
 	if (appState.outputUrl) {
 		unrefElement(outputTextArea)?.focus();
 	}
@@ -101,20 +99,25 @@ function InitConverterOptions() {
 const toast = useUniqueToast(useToast());
 const puzzleConverter = usePuzzleConverter();
 
-async function convertPuzzle({redirect = false} = {}) {
+async function onConvertPuzzle({redirect = false} = {}) {
 	try {
+		function sleep(ms: number): Promise<void> {
+			return new Promise(resolve => setTimeout(resolve, ms));
+		}
+
 		converting.value = true;
 		await puzzleConverter.ConvertPuzzle(redirect);
+		await sleep(150);
+
 	} catch (err: unknown) {
-		if (err instanceof Error) {
-			if (err.message.includes('JSON')) {
-				toast.add({ severity: 'error', summary: 'JSON Syntax Error', detail: err.message, life: 6000 });
-			} else {
-				toast.add({ severity: 'error', summary: 'Something went wrong', detail: err.message, life: 6000 });
-			}
+		if (err instanceof ConverterError) {
+			const summary = err.message.includes('JSON') ? 'JSON Syntax Error' : 'Something went wrong';
+			toast.add({ severity: err.severity ?? 'error', summary, detail: err.message, life: 6000 });
+		}
+		else if (err instanceof Error) {
+			toast.add({ severity: 'error', summary: 'Something went wrong', detail: err.message, life: 6000 });
 		} else {
-			const error = err as object;
-			toast.add({ severity: 'error', summary: 'Unrecognized error', detail: error, life: 6000 });
+			toast.add({ severity: 'error', summary: 'Unrecognized error', detail: err, life: 6000 });
 		}
 	} finally {
 		converting.value = false;
@@ -126,11 +129,6 @@ function OpenUrl() {
 }
 
 async function CopyUrlToClipboard() {
-	// toast.add({ severity: 'success', summary: 'Generated URL copied to clipboard', xlife: 3000 });
-	// toast.add({ severity: 'contrast', summary: 'Generated URL copied to clipboard', xlife: 3000 });
-	// toast.add({ severity: 'secondary', summary: 'Generated URL copied to clipboard', xlife: 3000 });
-	// toast.add({ severity: 'error', summary: 'Generated URL copied to clipboard', xlife: 3000 });
-	// toast.add({ severity: 'warn', summary: 'Generated URL copied to clipboard', xlife: 3000 });
 	const clipboard = useClipboard({ legacy: true });
 	await clipboard.copy(appState.outputUrl);
 	toast.add({ severity: 'info', summary: 'Generated URL copied to clipboard', life: 5000 });
@@ -175,7 +173,7 @@ function PasteNew(_: any) {
 				checkmark
 				placeholder="Select an Action"
 			/>
-			<Button ref="btnConvert" class="ml-3" :loading="converting" @click="() => convertPuzzle()" :disabled="!inputUrl">
+			<Button ref="btnConvert" class="ml-3" :loading="converting" @click="() => onConvertPuzzle()" :disabled="!inputUrl">
 				<div v-if="converting" class="flex align-items-center mx-0">
 					Converting... &nbsp;
 					<SvgSpinners90RingWithBg class="pi-spin" />

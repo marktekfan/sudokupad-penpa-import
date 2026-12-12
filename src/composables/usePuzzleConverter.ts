@@ -1,6 +1,6 @@
 import { useAppState, type AppAction } from '@/stores/appState';
 import { ConverterFlags, type FlagName } from '@/converter-flags';
-import { convertPuzzleAsync, isFPuzzlesFormat } from '@/puzzle-link-converter';
+import { convertPuzzleAsync, isFPuzzlesFormat, isSclFormat } from '@/puzzle-link-converter';
 import { ConverterError } from '@/converter-error';
 import { PuzzleLoader } from '@/sudokupad/puzzleloader';
 import { loadFPuzzle } from '@/sudokupad/fpuzzlesdecoder';
@@ -102,6 +102,9 @@ export function usePuzzleConverter() {
 					if (isFPuzzlesFormat(puzzle)) {
 						puzzle = loadFPuzzle.parseFPuzzle(puzzle);
 					}
+					if (!isSclFormat(puzzle)) {
+						throw new ConverterError('Not a recognized puzzle format', 'warn');
+					}
 					const metadata = getMetadata(puzzle);
 					appState.metadataState = {sourcePuzzle: puzzle, metadata, dialogVisible: true};
 
@@ -123,7 +126,7 @@ export function usePuzzleConverter() {
 		} catch (err) {
 			console.error(err);
 			if (err instanceof ConverterError) {
-				throw new ConverterError(err.message);
+				throw new ConverterError(err.message, err.severity);
 			} else {
 				throw new ConverterError('An error occured while processing the URL');
 			}
