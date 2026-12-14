@@ -23,7 +23,7 @@ export function convertDynamicFog(puzzle: SclPuzzle): boolean {
 	return true; // Updated
 }
 
-function convertFogLink(json: any) : any[] {	
+function convertFogLink(json: SclPuzzle) : any[] {	
 	let edits = [] as any[];
 	// Don't overwrite existing json.triggereffect
 	if ((json.triggereffect || []).length === 0) {	
