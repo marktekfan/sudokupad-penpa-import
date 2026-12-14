@@ -8,9 +8,9 @@ export type AppAction = 'open' | 'create-url' | 'create-short-url' | 'convert-to
 
 export const useAppState = defineStore('AppState', () => {
 	const errorMessage = ref('');
-	const inputUrl = ref('');
+	const input = ref('');
 	const outputUrl = ref('');
-	const converting = ref(false);
+	const isConverting = ref(false);
 	const selectedTarget = ref('');
 	const selectedAction = ref<AppAction>('open');
 	const selectedFlags = ref<string[]>([]);
@@ -35,9 +35,9 @@ export const useAppState = defineStore('AppState', () => {
 
 	return {
 		errorMessage,
-		inputUrl,
+		input,
 		outputUrl,
-		converting,
+		isConverting,
 		selectedTarget,
 		selectedAction,
 		selectedFlags,

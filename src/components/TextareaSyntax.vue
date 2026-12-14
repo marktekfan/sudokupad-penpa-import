@@ -1,61 +1,59 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useAppState } from '@/stores/appState';
-import { computed, onMounted, ref, watch } from 'vue';
-import { unrefElement } from '@vueuse/core';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 import Prism from 'prismjs';
 //import '@/prism/theme/prism-coy.css';
 //import '@/prism/theme/prism-okaidia.css';
 import '@/prism/plugins/line-highlight/prism-line-highlight';
 import '@/prism/plugins/line-highlight/prism-line-highlight.css';
+import { unrefElement } from '@vueuse/core';
 
 const emit = defineEmits(['pasteNew']);
 const model = defineModel({ default: '' });
 
 const appState = useAppState();
-const { inputUrl } = storeToRefs(appState);
+const { input } = storeToRefs(appState);
 
 const errorMessage = ref('');
 const isJson = computed(() => {
-	const is = /^\s*\{|}\s*$/.test(inputUrl.value);
-	// console.log('computed.isJson:', is);
+	const is = /^\s*\{|}\s*$/.test(input.value);
 	return is;
 });
 
-const isUrl = computed(() => false); //!isJson.value);
+const isUrl = computed(() => false);
 
-const inputTextArea = ref<HTMLTextAreaElement>(null!);
+const editingElem = useTemplateRef<HTMLTextAreaElement>('editing');
+const highlightingElem = useTemplateRef<HTMLPreElement>('highlighting');
+const highlightingContentElem = useTemplateRef<HTMLElement>('highlighting-content');
 
 function ClearInput() {
-	// Try to clear and preserve undo buffer
+	// Try to clear the input and preserve undo buffer
+	// execCommand is deprecated but still works in most browsers for this purpose.
 	document.execCommand('selectAll', false);
 	document.execCommand('delete', false);
 
-	// When above commands failed then fallback to old behaviour, which also clears the undo buffer
-	if (appState.inputUrl !== '') {
-		appState.inputUrl = '';
+	// When above commands failed then fallback to old behaviour, which *does* clear the undo buffer
+	if (appState.input !== '') {
+		appState.input = '';
 	}
-	unrefElement(inputTextArea)?.focus();
+	unrefElement(editingElem)!.focus();
 }
 
 onMounted(() => {
 	addEventListener("load", () => {
 		// Restore syntax highlighting/
-		// Update reactive inputUrl with pre-filled browser data.
+		// Update reactive input variable with pre-filled browser data.
 		// E.g. after page duplication or reactivation from sleep.
-		const inputTextArea = document.querySelector('textarea#editing') as HTMLTextAreaElement;
-		//console.warn('load:textarea.value', inputTextArea?.value ?? '');
-		inputUrl.value = inputTextArea?.value ?? '';
-		// Todo: Any other fields to update here?
+		input.value = editingElem.value!.value ?? '';
 	});
-	
+
 	// Attach resizer
 	const resizeObserver = new ResizeObserver(entries => {
 		for (const entry of entries) {
-			const highlighting = document.querySelector('#highlighting')! as HTMLElement;
 			const bbs = entry.borderBoxSize[0];
-			highlighting.style.height = bbs.blockSize + 'px';
-			highlighting.style.width = bbs.inlineSize + 'px';
+			highlightingElem.value!.style.height = bbs.blockSize + 'px';
+			highlightingElem.value!.style.width = bbs.inlineSize + 'px';
 			const clearbutton = document.querySelector('#clearbutton')! as HTMLElement;
 			clearbutton.style.left = (bbs.inlineSize - 20) + 'px';
 		}
@@ -63,9 +61,9 @@ onMounted(() => {
 	resizeObserver.observe(document.querySelector('#editing')!);
 
 	watch(
-		inputUrl,
+		input,
 		() => {
-			update(inputUrl.value);
+			update(input.value);
 			sync_scroll();
 		},
 		{ immediate: true }
@@ -73,24 +71,19 @@ onMounted(() => {
 
 	watch(isJson, newValue => {
 		// Toggle json syntax editor
-		const highlighting = document.querySelector('#highlighting') as HTMLElement;
-		const highlightingContent = document.querySelector('#highlighting-content') as HTMLElement;
-		highlighting.classList.toggle('language-none', !newValue);
-		highlighting.classList.toggle('language-json', newValue);
-		highlightingContent.classList.toggle('language-none', !newValue);
-		highlightingContent.classList.toggle('language-json', newValue);
+		highlightingElem.value!.classList.toggle('language-none', !newValue);
+		highlightingElem.value!.classList.toggle('language-json', newValue);
+		highlightingContentElem.value!.classList.toggle('language-none', !newValue);
+		highlightingContentElem.value!.classList.toggle('language-json', newValue);
 
 		const textarea = document.querySelector('#editing') as HTMLTextAreaElement;
 		textarea.style['minHeight'] = isJson.value ? '30rem' : '5rem';
 
 		// clear syntax editor related UI
 		if (!newValue) {
-			let result_element = document.querySelector('#highlighting-content');
-			if (result_element) {
-				errorMessage.value = '';
-				result_element.innerHTML = '';
-				Prism.highlightElement(result_element);
-			}
+			errorMessage.value = '';
+			highlightingContentElem.value!.innerHTML = '';
+			Prism.highlightElement(highlightingContentElem.value!);
 		}
 	});
 });
@@ -110,10 +103,6 @@ function PasteDetected(e: any) {
 
 function update(text: string) {
 	//console.log('update(text):', text);
-
-	let result_element = document.querySelector('#highlighting-content');
-	if (!result_element) return;
-
 	if (!isJson.value) return;
 
 	// Handle final newlines (see article)
@@ -121,12 +110,11 @@ function update(text: string) {
 		text += ' ';
 	}
 	// Update code
-	result_element.innerHTML = text.replace(new RegExp('&', 'g'), '&amp;').replace(new RegExp('<', 'g'), '&lt;'); /* Global RegExp */
-	let highlighting_element = document.querySelector('#highlighting') as HTMLTextAreaElement;
+	highlightingContentElem.value!.innerHTML = text.replace(new RegExp('&', 'g'), '&amp;').replace(new RegExp('<', 'g'), '&lt;'); /* Global RegExp */
 	try {
 		errorMessage.value = '';
 		JSON.parse(text);
-		highlighting_element.removeAttribute('data-line');
+		highlightingElem.value!.removeAttribute('data-line');
 	} catch (ex: any) {
 		if (ex.name == 'SyntaxError') {
 			//console.log(ex);
@@ -136,24 +124,21 @@ function update(text: string) {
 			if (match) {
 				// console.log(match);
 				const line = match.groups.line;
-				highlighting_element.setAttribute('data-line', line);
+				highlightingElem.value!.setAttribute('data-line', line);
 			} else {
-				highlighting_element.removeAttribute('data-line');
+				highlightingElem.value!.removeAttribute('data-line');
 			}
 		}
 	}
 
-	Prism.highlightElement(result_element);
+	Prism.highlightElement(highlightingContentElem.value!);
 }
 
 function sync_scroll(_?: Event) {
-	//const element = e.target as HTMLTextAreaElement;
 	const element = document.querySelector('#editing') as HTMLTextAreaElement;
 	/* Scroll result to scroll coords of event - sync with textarea */
-	const result_element = document.querySelector('#highlighting') as HTMLTextAreaElement;
-	// Get and set x and y
-	result_element.scrollTop = element.scrollTop;
-	result_element.scrollLeft = element.scrollLeft;
+	highlightingElem.value!.scrollTop = element.scrollTop;
+	highlightingElem.value!.scrollLeft = element.scrollLeft;
 }
 
 function check_tab(event: KeyboardEvent) {
@@ -298,7 +283,7 @@ Prism.languages.url = Prism.languages.uri;
 
 <template>
 	<div class="relative">
-		<Button outlined id="clearbutton" icon="pi pi-times" class="p-1 w-0" v-show="inputUrl" @click="ClearInput"></Button>
+		<Button outlined id="clearbutton" icon="pi pi-times" class="p-1 w-0" v-show="input" @click="ClearInput"></Button>
 		<div>
 			<div v-if="errorMessage" inert class="error-message">
 				<span>{{ errorMessage }}</span>
@@ -307,7 +292,7 @@ Prism.languages.url = Prism.languages.uri;
 				class="shadow-2"
 				:class="{ 'language-json': isJson, 'language-url': isUrl }"
 				id="editing"
-				ref="inputTextArea"
+				ref="editing"
 				spellcheck="false"
 				v-model="model"
 				rows="10"
@@ -318,8 +303,8 @@ Prism.languages.url = Prism.languages.uri;
 				@paste="PasteDetected"
 			>
 			</Textarea>
-			<pre id="highlighting" inert>
-				<code id="highlighting-content"></code>
+			<pre id="highlighting" inert ref="highlighting">
+				<code id="highlighting-content" ref="highlighting-content"></code>
 			</pre>
 		</div>
 	</div>

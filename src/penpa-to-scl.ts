@@ -316,7 +316,7 @@ export class PenpaToSclConverter {
 			// }
 		}
 		if (!uniqueRowsCols && !enableConflictChecker) {
-			puzzle.settings!['conflictchecker'] = 0;
+			puzzle._settings!['conflictchecker'] = 0;
 		}
 	};
 
@@ -397,7 +397,7 @@ export class PenpaToSclConverter {
 
 			// No grid lines
 			case '3':
-				puzzle.settings!['nogrid'] = 1; // not (yet) implemented in SudokuPad apps
+				puzzle._settings!['nogrid'] = 1; // not (yet) implemented in SudokuPad apps
 				break;
 		}
 
@@ -1225,7 +1225,7 @@ export class PenpaToSclConverter {
 		let puzzle = new SclPuzzle(puinfo.height, puinfo.width);
 		puzzle.id = `penpa${md5Digest(puinfo.originalPu)}`;
 		puzzle.cellSize = 64;
-		puzzle.settings = {};
+		puzzle._settings = {};
 
 		this.positionBoard(puinfo, puzzle);
 

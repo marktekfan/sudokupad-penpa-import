@@ -18,8 +18,8 @@ export function convertDynamicFog(puzzle: SclPuzzle): boolean {
 		return false; // No updates
 	}
 
-	puzzle.settings ??= {};
-	puzzle.settings['foganim'] = 1;
+	puzzle._settings ??= {};
+	puzzle._settings['foganim'] = 1;
 	return true; // Updated
 }
 

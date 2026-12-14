@@ -15,7 +15,7 @@ export interface SclCage {
 export type SclFeature = 'regions' | 'lines' | 'underlays' | 'overlays' | 'arrows' | 'cages';
 
 export class SclPuzzle {
-	settings?: Dictionary; // For passing url settings parameters
+	_settings?: Dictionary; // For passing url settings parameters
 	id?: string;
 	cellSize?: number;
 	cells: SclCell[][];
@@ -23,6 +23,7 @@ export class SclPuzzle {
 	global?: Array<string>;
 	foglight?: RC[];
 	foglink?: object[];
+	triggereffect?: object[];
 
 	regions?: RC[][];
 	lines?: object[];

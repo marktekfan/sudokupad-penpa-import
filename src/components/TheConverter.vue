@@ -6,7 +6,7 @@ import SvgSpinners90RingWithBg from '@/components/SvgSpinners90RingWithBg.vue';
 import { useAppState, type AppAction } from '@/stores/appState';
 import { useClipboard, unrefElement } from '@vueuse/core';
 import { ConverterFlags, type FlagName } from '@/converter-flags';
-import { usePuzzleConverter } from '@/composables/usePuzzleConverter';
+
 import { useToast } from 'primevue/usetoast';
 import { useUniqueToast } from '@/composables/useUniqueToast';
 import { onMounted, ref, watch, type Ref } from 'vue';
@@ -16,17 +16,19 @@ import { updateMetadata } from '@/edit-metadata';
 import stringifyPretty from 'json-stringify-pretty-compact';
 import { gtag } from '@/gtag.js';
 import { ConverterError } from '@/converter-error.ts';
+import { actionCreateURL, actionCreateShortURL, actionConvertToJson, actionEditMetadata, makeUrl } from '@/puzzel-actions.ts';
+import { convertInputToPuzzleId } from '@/puzzle-converter.ts';
 
 const appState = useAppState();
 const { converterTargets } = appState;
-const { selectedAction, selectedTarget, selectedFlags, converting, inputUrl, outputUrl, metadataState } = storeToRefs(appState);
+const { selectedAction, selectedTarget, selectedFlags, isConverting, input, outputUrl, metadataState } = storeToRefs(appState);
 const prettyFormat = (obj: unknown) => stringifyPretty(obj, { maxLength: 150 });
 
 function onUpdateMetadata(newMetadata: Ref<MetadataState>) {
 	const { sourcePuzzle, metadata } = newMetadata.value;
-	updateMetadata(sourcePuzzle, metadata)
-	appState.inputUrl = prettyFormat(sourcePuzzle);
-	gtag('event', 'save_metadata');	
+	updateMetadata(sourcePuzzle, metadata);
+	appState.input = prettyFormat(sourcePuzzle);
+	gtag('event', 'save_metadata');
 }
 
 onMounted(async () => {
@@ -35,10 +37,13 @@ onMounted(async () => {
 	let urlParams = new URLSearchParams(uri);
 	let url = urlParams.get('url') && window.location.href.split('url=', 2)[1];
 	if (url) {
-		appState.inputUrl = url;
+		appState.input = url;
 	} else if (hash && hash.length > 25) {
-		appState.inputUrl = hash;
-		await onConvertPuzzle({redirect: true});
+		appState.input = hash;
+		const puzzleId = await convertInputToPuzzleId(appState.input, converterFlags.getFlagValues());
+		const newUrl = makeUrl(puzzleId);
+		window.open(newUrl, '_self');
+		return;
 	}
 
 	let port = urlParams.get('port');
@@ -46,14 +51,11 @@ onMounted(async () => {
 	if (testMode != null) {
 		appState.testMode = true;
 		port = port || testMode;
-		appState.inputUrl = localStorage.getItem('testurl') ?? '';
+		appState.input = localStorage.getItem('testurl') ?? '';
 	}
 	if (port != null) {
 		let portNr = Number(port) > 0 ? Number(port) : 5501;
 		appState.addConverterTarget(`http://127.0.0.1:${portNr}/sudoku.html?puzzleid=`);
-	}
-	if (testMode === null) {
-		return;
 	}
 });
 
@@ -67,7 +69,6 @@ const converterActions: AppActionItem[] = [
 	{ name: 'Open in new tab', value: 'open' },
 	{ name: 'Create URL', value: 'create-url' },
 	{ name: 'Generate Short URL', value: 'create-short-url' },
-	// { name: "Create short TinyPuz.com", value: "create-tinyurl" },
 	{ name: '──────────', value: '-', disabled: true },
 	{ name: 'Convert to JSON', value: 'convert-tojson' },
 	{ name: 'Edit Metadata', value: 'edit-metadata' },
@@ -97,30 +98,71 @@ function InitConverterOptions() {
 }
 
 const toast = useUniqueToast(useToast());
-const puzzleConverter = usePuzzleConverter();
 
-async function onConvertPuzzle({redirect = false} = {}) {
+function sleep(ms: number): Promise<void> {
+	return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function onConvertPuzzle() {
 	try {
-		function sleep(ms: number): Promise<void> {
-			return new Promise(resolve => setTimeout(resolve, ms));
+		isConverting.value = true;
+		if (appState.testMode) localStorage.setItem('testurl', appState.input);
+
+		const converterFlags = new ConverterFlags();
+		converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
+		converterFlags.persist();
+
+		const puzzleId = await convertInputToPuzzleId(appState.input, converterFlags.getFlagValues());
+		if (!puzzleId) {
+			throw new ConverterError('Not a recognized puzzle URL');
 		}
+		
+		gtag('event', 'convert_puzzle', {
+			'action': appState.selectedAction,
+			'destination': appState.selectedTarget,
+			'settings_visible': appState.settingsVisible
+		});
 
-		converting.value = true;
-		await puzzleConverter.ConvertPuzzle(redirect);
+		switch (selectedAction.value) {
+			case 'create-url':
+				{
+					await actionCreateURL(puzzleId);
+				}
+				break;
+			case 'create-short-url':
+				{
+					await actionCreateShortURL(puzzleId);
+				}
+				break;
+			case 'edit-metadata':
+				{
+					await actionEditMetadata(puzzleId);
+				}
+				break;
+			case 'convert-tojson':
+				{
+					await actionConvertToJson(puzzleId);
+				}
+				break;
+			case 'open':
+			default:
+				{
+					window.open(makeUrl(puzzleId), '_blank');
+				}
+				break;
+		}
 		await sleep(150);
-
 	} catch (err: unknown) {
 		if (err instanceof ConverterError) {
 			const summary = err.message.includes('JSON') ? 'JSON Syntax Error' : 'Something went wrong';
 			toast.add({ severity: err.severity ?? 'error', summary, detail: err.message, life: 6000 });
-		}
-		else if (err instanceof Error) {
+		} else if (err instanceof Error) {
 			toast.add({ severity: 'error', summary: 'Something went wrong', detail: err.message, life: 6000 });
 		} else {
 			toast.add({ severity: 'error', summary: 'Unrecognized error', detail: err, life: 6000 });
 		}
 	} finally {
-		converting.value = false;
+		isConverting.value = false;
 	}
 }
 
@@ -149,7 +191,7 @@ function PasteNew(_: any) {
 	<div id="appmain" class="flex flex-column gap-2 m-3 text-lg">
 		<div class="flex flex-column relative">
 			<span> <b>Penpa+</b>, <b>f-puzzles</b>, <b>SudokuPad</b> or <b>tinyurl.com</b> URL or JSON </span>
-			<TextareaSyntax v-model="inputUrl" @paste-new="PasteNew"></TextareaSyntax>
+			<TextareaSyntax v-model="input" @paste-new="PasteNew"></TextareaSyntax>
 		</div>
 		<div class="flex justify-content-start flex-wrap align-items-center">
 			<label class="mr-2">Open in</label>
@@ -173,8 +215,8 @@ function PasteNew(_: any) {
 				checkmark
 				placeholder="Select an Action"
 			/>
-			<Button ref="btnConvert" class="ml-3" :loading="converting" @click="() => onConvertPuzzle()" :disabled="!inputUrl">
-				<div v-if="converting" class="flex align-items-center mx-0">
+			<Button ref="btnConvert" class="ml-3" :loading="isConverting" @click="() => onConvertPuzzle()" :disabled="!input">
+				<div v-if="isConverting" class="flex align-items-center mx-0">
 					Converting... &nbsp;
 					<SvgSpinners90RingWithBg class="pi-spin" />
 				</div>
@@ -196,12 +238,7 @@ function PasteNew(_: any) {
 			></Textarea>
 			<div class="flex h-4rem">
 				<div>
-					<Button
-						label="Open URL"
-						@click="OpenUrl"
-						:disabled="!outputUrl"
-						class="my-2"
-					></Button>
+					<Button label="Open URL" @click="OpenUrl" :disabled="!outputUrl" class="my-2"></Button>
 				</div>
 				<div>
 					<Button
