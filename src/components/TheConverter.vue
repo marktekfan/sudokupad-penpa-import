@@ -32,30 +32,33 @@ function onUpdateMetadata(newMetadata: Ref<MetadataState>) {
 }
 
 onMounted(async () => {
-	let uri = window.location.search.substring(1);
-	let hash = window.location.hash.substring(1);
-	let urlParams = new URLSearchParams(uri);
-	let url = urlParams.get('url') && window.location.href.split('url=', 2)[1];
+	const uri = window.location.search.substring(1);
+	const hash = window.location.hash.substring(1);
+	const urlParams = new URLSearchParams(uri);
+	const url = urlParams.get('url') && window.location.href.split('url=', 2)[1];
+	const testMode = urlParams.get('test');
+	const port = urlParams.get('port') || testMode;
+
+	if (port) {
+		const portNr = Number(port) > 0 ? Number(port) : 5173;
+		appState.addConverterTarget(`http://127.0.0.1:${portNr}/sudoku.html?puzzleid=`);
+	}
+
 	if (url) {
+		gtag('event', 'convert_from_url');
 		appState.input = url;
 	} else if (hash && hash.length > 25) {
+		gtag('event', 'convert_redirect_hash');
 		appState.input = hash;
 		const puzzleId = await convertInputToPuzzleId(appState.input, converterFlags.getFlagValues());
 		const newUrl = makeUrl(puzzleId);
 		window.open(newUrl, '_self');
-		return;
-	}
-
-	let port = urlParams.get('port');
-	let testMode = urlParams.get('test');
-	if (testMode != null) {
+	} else if (testMode) {
+		gtag('event', 'testmode');
 		appState.testMode = true;
-		port = port || testMode;
-		appState.input = localStorage.getItem('testurl') ?? '';
-	}
-	if (port != null) {
-		let portNr = Number(port) > 0 ? Number(port) : 5501;
-		appState.addConverterTarget(`http://127.0.0.1:${portNr}/sudoku.html?puzzleid=`);
+		if (appState.input === '') {
+			appState.input = localStorage.getItem('testurl') ?? '';
+		}
 	}
 });
 
@@ -116,11 +119,11 @@ async function onConvertPuzzle() {
 		if (!puzzleId) {
 			throw new ConverterError('Not a recognized puzzle URL');
 		}
-		
+
 		gtag('event', 'convert_puzzle', {
-			'action': appState.selectedAction,
-			'destination': appState.selectedTarget,
-			'settings_visible': appState.settingsVisible
+			action: appState.selectedAction,
+			destination: appState.selectedTarget,
+			settings_visible: appState.settingsVisible,
 		});
 
 		switch (selectedAction.value) {
