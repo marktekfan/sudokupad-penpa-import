@@ -45,7 +45,7 @@ onMounted(() => {
 		// Restore syntax highlighting/
 		// Update reactive input variable with pre-filled browser data.
 		// E.g. after page duplication or reactivation from sleep.
-		input.value = editingElem.value!.value ?? '';
+		input.value = unrefElement(editingElem)!.value ?? '';
 	});
 
 	// Attach resizer
