@@ -1,7 +1,6 @@
 import { useAppState, type AppAction } from '@/stores/appState';
 import { convertPuzzleIdToPuzzle, isFPuzzlesFormat, isSclFormat } from '@/puzzle-converter';
 import { ConverterError } from '@/converter-error';
-import { loadFPuzzle as SP_loadFPuzzle } from '@/sudokupad/fpuzzlesdecoder';
 import { getMetadata } from '@/edit-metadata';
 import stringifyPretty from 'json-stringify-pretty-compact';
 import { addSettingsToPuzzle, getSettingsFromURLAndMetadata } from './puzzle-settings';
@@ -30,16 +29,8 @@ export async function actionCreateShortURL(puzzleId: string) {
 }
 
 export async function actionEditMetadata(puzzleId: string) {
-	const puzzleraw = await convertPuzzleIdToPuzzle(puzzleId);
-
-	let puzzle: SclPuzzle;
-	// Always convert f-puzzles format to SCL format after metadata editing
-	if (isFPuzzlesFormat(puzzleraw)) {
-		puzzle = SP_loadFPuzzle.parseFPuzzle(puzzleraw) as SclPuzzle;
-	}
-	if (isSclFormat(puzzleraw)) {
-		puzzle = puzzleraw;
-	} else {
+	const puzzle = (await convertPuzzleIdToPuzzle(puzzleId, true)) as SclPuzzle; // Always convert to scl
+	if (!isSclFormat(puzzle)) {
 		throw new ConverterError('Not a recognized puzzle format', 'warn');
 	}
 
@@ -54,7 +45,7 @@ export async function actionConvertToJson(puzzleId: string) {
 	const appState = useAppState();
 
 	const prettyFormat = (obj: unknown) => stringifyPretty(obj, { maxLength: 150 });
-	const puzzle = await convertPuzzleIdToPuzzle(puzzleId);
+	const puzzle = await convertPuzzleIdToPuzzle(puzzleId, false); // Don't convert f-puzzle to scl
 	if (!isSclFormat(puzzle) && !isFPuzzlesFormat(puzzle)) {
 		throw new ConverterError('Not a recognized puzzle format', 'warn');
 	}

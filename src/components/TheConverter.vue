@@ -115,6 +115,9 @@ async function onConvertPuzzle() {
 		converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
 		converterFlags.persist();
 
+		//
+		// Convert input to puzzleid
+		//
 		const puzzleId = await convertInputToPuzzleId(appState.input, converterFlags.getFlagValues());
 		if (!puzzleId) {
 			throw new ConverterError('Not a recognized puzzle URL');
@@ -126,6 +129,9 @@ async function onConvertPuzzle() {
 			settings_visible: appState.settingsVisible,
 		});
 
+		//
+		// Dispatch action on puzzleid
+		//
 		switch (selectedAction.value) {
 			case 'create-url':
 				{

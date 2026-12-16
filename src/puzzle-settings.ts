@@ -1,5 +1,16 @@
 import type { SclPuzzle } from './sclpuzzle';
 
+export function settingsToOptions(settings?: Dictionary): string {
+	return Object.entries(settings || {})
+		.map(([k, v]) => `setting-${k}=${v}`)
+		.join('&');
+}
+
+export function addSettingsToPuzzleId(puzzleId: string, settings?: Dictionary) {
+	const options = settingsToOptions(settings);
+	return puzzleId + (options ? '?' + options : '');
+}
+
 export function setPuzzleSetting(puzzle: SclPuzzle, setting: string, value: string | number) {
 	puzzle.metadata ??= {};
 	puzzle.metadata.settings ??= {};
@@ -25,7 +36,7 @@ export function copySettings(target: Dictionary<string>, source?: Dictionary) {
 	});
 }
 
-export function takePuzzleSettings(puzzle: SclPuzzle) {
+export function takePuzzleSettings(puzzle: SclPuzzle | any) {
 	const settings = {} as Dictionary<string>;
 
 	copySettings(settings, puzzle.metadata?.settings as Dictionary);
