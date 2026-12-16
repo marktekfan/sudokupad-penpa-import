@@ -34,14 +34,15 @@ function ClearInput() {
 	document.execCommand('delete', false);
 
 	// When above commands failed then fallback to old behaviour, which *does* clear the undo buffer
-	if (appState.input !== '') {
-		appState.input = '';
+	if (input.value !== '') {
+		input.value = '';
 	}
+
 	unrefElement(editingElem)!.focus();
 }
 
 onMounted(() => {
-	addEventListener("load", () => {
+	addEventListener('load', () => {
 		// Restore syntax highlighting/
 		// Update reactive input variable with pre-filled browser data.
 		// E.g. after page duplication or reactivation from sleep.
@@ -52,10 +53,13 @@ onMounted(() => {
 	const resizeObserver = new ResizeObserver(entries => {
 		for (const entry of entries) {
 			const bbs = entry.borderBoxSize[0];
-			highlightingElem.value!.style.height = bbs.blockSize + 'px';
-			highlightingElem.value!.style.width = bbs.inlineSize + 'px';
-			const clearbutton = document.querySelector('#clearbutton')! as HTMLElement;
-			clearbutton.style.left = (bbs.inlineSize - 20) + 'px';
+			const style = highlightingElem.value?.style;
+			if (style) {
+				style.height = bbs.blockSize + 'px';
+				style.width = bbs.inlineSize + 'px';
+				const clearbutton = document.querySelector('#clearbutton')! as HTMLElement;
+				clearbutton.style.left = bbs.inlineSize - 20 + 'px';
+			}
 		}
 	});
 	resizeObserver.observe(document.querySelector('#editing')!);
@@ -66,7 +70,7 @@ onMounted(() => {
 			update(input.value);
 			sync_scroll();
 		},
-		{ immediate: true }
+		{ immediate: true },
 	);
 
 	watch(isJson, newValue => {
@@ -235,7 +239,7 @@ Prism.languages.uri = {
 					')') +
 				// [ ":" port ]
 				/(?::\d*)?/.source,
-			'm'
+			'm',
 		),
 		inside: {
 			'authority-delimiter': /^\/\//,
