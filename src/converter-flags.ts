@@ -3,13 +3,13 @@ const flagDescriptions = {
 	fadeLines: { defaultValue: true, title: 'Fade colors on Penpa feature lines' },
 	removeFrame: { defaultValue: true, title: 'Remove extra Penpa Frame lines on regions' },
 	doubleLayer: { defaultValue: true, title: 'Doubling of Penpa Surface colors to make them less transparent' },
-	answerGen: { defaultValue: true, title: 'Generate answer check from Penpa Solution mode digits' },
+	answerGen: { defaultValue: true, title: 'Generate answer check from Penpa Solution-mode digits' },
 	expandGrid: { defaultValue: false, title: 'Always expand Penpa grid to force editable outside clues' },
 	useClipPath: { defaultValue: false, title: 'Use clip-path for Penpa shapes', hidden: true },
-	debug: { defaultValue: false, title: 'Add Penpa debug info to puzzle' },
-	fpuzzles2scl: { defaultValue: false, title: 'Convert f-puzzles to SCL format' },
+	debug: { defaultValue: false, title: 'Add Penpa debug info to puzzle', hidden: true },
+	fpuzzles2scl: { defaultValue: false, title: 'Always convert f-puzzles to SCL format', persist: true },
 	foglink: { defaultValue: true, title: 'Detect and convert Dynamic-Fog cages', persist: true },
-	metadata: { defaultValue: true, title: 'Convert to Metadata', persist: true },
+	metadata: { defaultValue: true, title: 'Always convert to Metadata', persist: true },
 	reducedata: { defaultValue: true, title: 'Remove redundant puzzle data' },
 } as const;
 

@@ -15,7 +15,7 @@ export interface SclCage {
 export type SclFeature = 'regions' | 'lines' | 'underlays' | 'overlays' | 'arrows' | 'cages';
 
 export class SclPuzzle {
-	_settings?: Dictionary; // For passing url settings parameters
+	_settings?: Dictionary<string>; // For passing url settings parameters
 	id?: string;
 	cellSize?: number;
 	cells: SclCell[][];
@@ -33,6 +33,7 @@ export class SclPuzzle {
 	cages?: SclCage[];
 
 	constructor(rows: number, cols: number) {
+		// delete this._settings;
 		this.regions = [];
 		this.cells = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({})));
 	}

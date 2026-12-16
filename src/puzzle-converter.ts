@@ -11,6 +11,7 @@ import { fpuzHasDynamicFog, convertDynamicFog } from './foglink-feature';
 import { convertMetadata } from './edit-metadata';
 import { gtag } from './gtag';
 import { reducePuzzleData } from './puzzle-reduce';
+import { copySettings, getSettingsFromURLAndMetadata, takePuzzleSettings } from './puzzle-settings';
 
 const reFpuzzlesUrl = /^\s*(http[s]?:\/\/)?([a-z]+\.)?f-puzzles.com\/.*\?load=(?<fpuzzleid>[^&]+)/;
 const reSudokuPadUrl = /^\s*(?<puzzleid>sudokupad:\/\/puzzle\/(.+))/;
@@ -25,10 +26,14 @@ function settingsToOptions(settings?: Dictionary): string {
 		.join('&');
 }
 
+function addSettingsToPuzzleId(puzzleId: string, settings?: Dictionary) {
+	const options = settingsToOptions(settings);
+	return puzzleId + (options ? '?' + options : '');
+}
+
 function encodeSCLPuz(puzzle: SclPuzzle | string, settings?: Dictionary) {
 	const { zip } = SP_PuzzleZipper;
-	const options = settingsToOptions(settings);
-	return 'scl' + SP_loadFPuzzle.compressPuzzle(zip(puzzle)) + (options ? '?' + options : '');
+	return addSettingsToPuzzleId('scl' + SP_loadFPuzzle.compressPuzzle(zip(puzzle)), settings);
 }
 
 export function isSclFormat(puzzle: any): puzzle is SclPuzzle {
@@ -40,7 +45,6 @@ export function isFPuzzlesFormat(puzzle: any): puzzle is SclPuzzle {
 }
 
 export async function convertInputToPuzzleId(inputOrUrl: string, flags: FlagValues) {
-	
 	// JSON format, should be scl or f-puzzles content
 	if (inputOrUrl.includes('{')) {
 		// Remove leading and trailing whitespace and quotes from the JSON string
@@ -79,8 +83,7 @@ export async function convertInputToPuzzleId(inputOrUrl: string, flags: FlagValu
 
 		convertPuzzleData(sclPuzzle, flags);
 
-		const settings = sclPuzzle._settings;
-		delete sclPuzzle._settings;
+		const settings = takePuzzleSettings(sclPuzzle);
 
 		gtag('event', 'convert_penpa', { settings: settingsToOptions(settings) });
 		return encodeSCLPuz(sclPuzzle, settings);
@@ -94,8 +97,7 @@ export async function convertInputToPuzzleId(inputOrUrl: string, flags: FlagValu
 
 			convertPuzzleData(sclPuzzle, flags);
 
-			const settings = sclPuzzle._settings;
-			delete sclPuzzle._settings;
+			const settings = takePuzzleSettings(sclPuzzle);
 
 			gtag('event', 'convert_fpuzzles', { settings: settingsToOptions(settings) });
 			return encodeSCLPuz(sclPuzzle, settings);
@@ -135,20 +137,19 @@ function PuzzleToPuzzleId(puzzle: any, flags?: FlagValues): string {
 	// scl content
 	if (isSclFormat(puzzle)) {
 		const sclPuzzle = puzzle as SclPuzzle;
-
-		const settings = sclPuzzle._settings;
-		delete sclPuzzle._settings;
-
+		const settings = takePuzzleSettings(sclPuzzle);
 		return encodeSCLPuz(sclPuzzle, settings);
 	}
 
 	// f-puzzles content
 	if (isFPuzzlesFormat(puzzle)) {
+		const settings = takePuzzleSettings(puzzle);
 		if (flags?.fpuzzles2scl) {
 			const sclPuzzle = SP_loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
-			return encodeSCLPuz(sclPuzzle);
+			return encodeSCLPuz(sclPuzzle, settings);
 		} else {
-			return 'fpuzzles' + SP_loadFPuzzle.compressPuzzle(JSON.stringify(puzzle));
+			const puzzleId = 'fpuzzles' + SP_loadFPuzzle.compressPuzzle(JSON.stringify(puzzle));
+			return addSettingsToPuzzleId(puzzleId, settings);
 		}
 	}
 
@@ -186,48 +187,10 @@ export async function convertPuzzleIdToPuzzle(rawPuzzleId: string) {
 	}
 }
 
-export function getSettingsFromURL(puzzleId: string): Record<string, string> {
-	const posQmk = puzzleId.indexOf('?');
-	const posAmp = puzzleId.indexOf('&');
-	if (posQmk === -1 && posAmp >= 0) {
-		puzzleId = puzzleId.slice(0, posAmp - 1) + '?' + puzzleId.slice(posAmp + 1);
-	}
-
-	const url = new URL(puzzleId, 'https://sudokupad.app');	
-	const options: Record<string, string> = {};
-	url.searchParams.forEach((value, key) => {
-		if (key.startsWith('setting-')) {
-			options[key.substring('setting-'.length)] = value;
-		}
-	});
-	return options;
-}
-
-export function addSettingsToPuzzle(puzzle: SclPuzzle, settings: Record<string, string>): boolean {
-	var anyUpdate = false;
-
-	for (const key in settings) {
-		if (settings.hasOwnProperty(key)) {
-			const value = settings[key];
-
-			if (!puzzle._settings) {
-				puzzle._settings = {};
-				anyUpdate = true;
-			}
-			if (puzzle._settings[key] !== value) {
-				puzzle._settings[key] = value;
-				anyUpdate = true;
-			}
-		}
-	}
-
-	return anyUpdate;
-}
-
 function stripOptions(rawPuzzleId: string) {
 	// const posPuzzelid = rawPuzzleId.indexOf('?puzzleid=');
 	// let puzzleId = posPuzzelid >= 0 ? rawPuzzleId.slice(posPuzzelid + '?puzzleid='.length) : rawPuzzleId;
-	let puzzleId=rawPuzzleId;
+	let puzzleId = rawPuzzleId;
 	// Strip off parameters (settings)
 	puzzleId = puzzleId.split('?')[0];
 	puzzleId = puzzleId.split('&')[0];
@@ -236,14 +199,14 @@ function stripOptions(rawPuzzleId: string) {
 
 async function convertPuzzleIdToPuzzleId(rawPuzzleId: string, flags: FlagValues): Promise<string> {
 	const { isRemotePuzzleId: SP_isRemotePuzzleId, parsePuzzleData: SP_parsePuzzleData, fetchPuzzle: SP_fetchPuzzle } = SP_PuzzleLoader;
-	
+
 	// Grab explicit puzzleid
 	const posPuzzelid = rawPuzzleId.indexOf('?puzzleid=');
 	if (posPuzzelid >= 0) {
 		rawPuzzleId = rawPuzzleId.slice(posPuzzelid + '?puzzleid='.length);
 	}
 
-	const urlSettings = getSettingsFromURL(rawPuzzleId);
+	const urlSettings = getSettingsFromURLAndMetadata(rawPuzzleId, {} as any);
 	let puzzleId = stripOptions(rawPuzzleId);
 
 	if (SP_isRemotePuzzleId(puzzleId)) {
@@ -263,21 +226,18 @@ async function convertPuzzleIdToPuzzleId(rawPuzzleId: string, flags: FlagValues)
 		return rawPuzzleId; // Return orignal puzzleId when unable to parse
 	}
 
-	var anyUpdate = convertPuzzleData(sclPuzzle, flags);
+	var anyUpdate = convertPuzzleData(sclPuzzle, flags, urlSettings);
+	const settings = takePuzzleSettings(sclPuzzle);
 	if (!anyUpdate) {
-		return rawPuzzleId; // No changes, return original puzzleId
+		return addSettingsToPuzzleId(rawPuzzleId, settings); // No changes, return original puzzleId
 	}
 
-	const settings = sclPuzzle._settings ?? {};
-	delete sclPuzzle._settings;
-
-	Object.assign(settings, urlSettings);
-
 	puzzleId = encodeSCLPuz(sclPuzzle, settings);
+
 	return puzzleId;
 }
 
-function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues): boolean {
+function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues, urlSettings?: Dictionary<string>): boolean {
 	var anyUpdate = false;
 
 	if (flags.foglink) {
@@ -288,6 +248,22 @@ function convertPuzzleData(puzzle: SclPuzzle, flags: FlagValues): boolean {
 		// Convert only when not f-puzzles format or when forced to SCL format
 		if (!isFPuzzlesFormat(puzzle) || flags.fpuzzles2scl) {
 			anyUpdate ||= convertMetadata(puzzle);
+		}
+	}
+
+	if (Object.keys(urlSettings ?? {}).length > 0) {
+		if (flags.metadata || puzzle.metadata) {
+			puzzle.metadata ??= {};
+			// Replace metadata.settings with urlSettings
+			const metadataSettings = {} as Dictionary<string>;
+			puzzle.metadata.settings = metadataSettings;
+			for (let key in urlSettings) {
+				let value = urlSettings[key];
+				if (metadataSettings[key] !== value) {
+					metadataSettings[key] = value;
+					anyUpdate = true;
+				}
+			}
 		}
 	}
 

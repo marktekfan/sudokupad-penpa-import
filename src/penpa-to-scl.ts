@@ -13,6 +13,7 @@ import type { CellFeature, LineFeature, NumberFeature, PenpaPuzzle, Pu_qa } from
 import { SclPuzzle } from './sclpuzzle.js';
 import type { SclCage, SclFeature } from './sclpuzzle.js';
 import type { WayPointLine } from './penpa-tools.js';
+import { setPuzzleSetting } from './puzzle-settings.js';
 
 //let _rnd = 0; // static random seed
 
@@ -316,7 +317,7 @@ export class PenpaToSclConverter {
 			// }
 		}
 		if (!uniqueRowsCols && !enableConflictChecker) {
-			puzzle._settings!['conflictchecker'] = 0;
+			setPuzzleSetting(puzzle, 'conflictchecker', 0);
 		}
 	};
 
@@ -397,7 +398,7 @@ export class PenpaToSclConverter {
 
 			// No grid lines
 			case '3':
-				puzzle._settings!['nogrid'] = 1; // not (yet) implemented in SudokuPad apps
+				setPuzzleSetting(puzzle, 'nogrid', 1);
 				break;
 		}
 
@@ -1225,7 +1226,6 @@ export class PenpaToSclConverter {
 		let puzzle = new SclPuzzle(puinfo.height, puinfo.width);
 		puzzle.id = `penpa${md5Digest(puinfo.originalPu)}`;
 		puzzle.cellSize = 64;
-		puzzle._settings = {};
 
 		this.positionBoard(puinfo, puzzle);
 

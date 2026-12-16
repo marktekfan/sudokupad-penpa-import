@@ -6,6 +6,7 @@ export interface Metadata {
 	rules: string;
 	solution: string;
 	msgcorrect: string;
+	settings?: Dictionary;
 }
 
 export interface MetadataState {

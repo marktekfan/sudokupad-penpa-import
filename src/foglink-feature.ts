@@ -1,6 +1,7 @@
 import { extractTriggerEffects } from './foglink-parser';
 import { loadFPuzzle } from './sudokupad/fpuzzlesdecoder';
 import type { SclPuzzle } from './sclpuzzle';
+import { setPuzzleSetting } from './puzzle-settings';
 
 export function fpuzHasDynamicFog(fpuzzleId: string) : boolean {
     console.log(fpuzzleId);
@@ -18,8 +19,7 @@ export function convertDynamicFog(puzzle: SclPuzzle): boolean {
 		return false; // No updates
 	}
 
-	puzzle._settings ??= {};
-	puzzle._settings['foganim'] = 1;
+	setPuzzleSetting(puzzle, 'foganim', 1);
 	return true; // Updated
 }
 
