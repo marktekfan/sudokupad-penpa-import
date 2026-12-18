@@ -1,5 +1,6 @@
 window.dataLayer = window.dataLayer || [];
 
 export function gtag() {
-    dataLayer.push(arguments);
+	if (import.meta.env.DEV) return;
+	dataLayer.push(arguments);
 }
