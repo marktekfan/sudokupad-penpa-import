@@ -2355,7 +2355,7 @@ export const PenpaSymbol = (() => {
 				th2 = this.rotate_theta(0 + 90 * (num - 1), 0);
 				ctx.arc(x + Math.sqrt(2) * 0.5 * Math.cos(th2a), y + Math.sqrt(2) * 0.5 * Math.sin(th2a), 1, th1, th2);
 				ctx.stroke();
-				console.log((th1 * 180) / Math.PI, (th2 * 180) / Math.PI);
+				// console.log((th1 * 180) / Math.PI, (th2 * 180) / Math.PI);
 				break;
 			case 5:
 			case 6:
