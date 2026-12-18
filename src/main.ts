@@ -195,20 +195,20 @@ app.use(pinia);
 // PrimeVue
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
-import Select from 'primevue/select';
+import ConfirmPopup from 'primevue/confirmpopup';	
+import Dialog from 'primevue/dialog';
+import Drawer from 'primevue/drawer';
 import Fieldset from 'primevue/fieldset';
-import ToggleSwitch from 'primevue/toggleswitch';
 import InputText from 'primevue/inputtext';
 import Menu from 'primevue/menu';
-import Drawer from 'primevue/drawer';
-import SplitButton from 'primevue/splitbutton';
+import MultiSelect from 'primevue/multiselect';
+import Select from 'primevue/select';
 import Textarea from 'primevue/textarea';
-import Toolbar from 'primevue/toolbar';
 import Toast from 'primevue/toast';
+import ToggleSwitch from 'primevue/toggleswitch';
+import Toolbar from 'primevue/toolbar';
 import Tooltip from 'primevue/tooltip';
-import Dialog from 'primevue/dialog';
 
-import ToastService from 'primevue/toastservice';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 
@@ -228,30 +228,27 @@ app.use(PrimeVue, {
 
 updatePrimaryPalette(palette('{amber}'));
 
+import ConfirmationService from 'primevue/confirmationservice';
+app.use(ConfirmationService);
+
+import ToastService from 'primevue/toastservice';
 app.use(ToastService);
 
-// app.use(AppInstance);
-// const router = createRouter({
-// 	routes,
-// 	//history: createWebHashHistory('/sudokupad-penpa-import/'),
-// 	history: createWebHistory('/sudokupad-penpa-import/'),
-// });
-
-// app.use(router);
-
 app.directive('tooltip', Tooltip);
+
 app.component('Button', Button);
 app.component('Checkbox', Checkbox);
-app.component('Select', Select);
+app.component('ConfirmPopup', ConfirmPopup);
+app.component('Dialog', Dialog);
+app.component('Drawer', Drawer);
 app.component('Fieldset', Fieldset);
-app.component('ToggleSwitch', ToggleSwitch);
 app.component('InputText', InputText);
 app.component('Menu', Menu);
-app.component('Drawer', Drawer);
-app.component('SplitButton', SplitButton);
+app.component('MultiSelect', MultiSelect);
+app.component('Select', Select);
 app.component('Textarea', Textarea);
 app.component('Toast', Toast);
+app.component('ToggleSwitch', ToggleSwitch);
 app.component('Toolbar', Toolbar);
-app.component('Dialog', Dialog);
 
 app.mount('#app');

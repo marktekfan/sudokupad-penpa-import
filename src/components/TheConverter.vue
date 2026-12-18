@@ -9,23 +9,24 @@ import { ConverterFlags, type FlagName } from '@/converter-flags';
 
 import { useToast } from 'primevue/usetoast';
 import { useUniqueToast } from '@/composables/useUniqueToast';
-import { onMounted, ref, watch, type Ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import MetadataEditor from './MetadataEditor.vue';
 import type { MetadataState } from '@/edit-metadata';
-import { updateMetadata } from '@/edit-metadata';
+import { getMetadata, updateMetadata } from '@/edit-metadata';
 import stringifyPretty from 'json-stringify-pretty-compact';
 import { gtag } from '@/gtag.js';
 import { ConverterError } from '@/converter-error.ts';
 import { actionCreateURL, actionCreateShortURL, actionConvertToJson, actionEditMetadata, makeUrl } from '@/puzzel-actions.ts';
 import { convertInputToPuzzleId } from '@/puzzle-converter.ts';
+import type { SclPuzzle } from '@/sclpuzzle.ts';
 
 const appState = useAppState();
 const { converterTargets } = appState;
 const { selectedAction, selectedTarget, selectedFlags, isConverting, input, outputUrl, metadataState } = storeToRefs(appState);
 const prettyFormat = (obj: unknown) => stringifyPretty(obj, { maxLength: 150 });
 
-function onUpdateMetadata(newMetadata: Ref<MetadataState>) {
-	const { sourcePuzzle, metadata } = newMetadata.value;
+function onUpdateMetadata(newMetadata: MetadataState) {
+	const { sourcePuzzle, metadata } = newMetadata;
 	updateMetadata(sourcePuzzle, metadata);
 	appState.input = prettyFormat(sourcePuzzle);
 	gtag('event', 'save_metadata');
@@ -60,6 +61,15 @@ onMounted(async () => {
 			appState.input = localStorage.getItem('testurl') ?? '';
 		}
 	}
+
+	// /// TEST Metadata Editor
+	// const sourcePuzzle = {} as SclPuzzle;
+	// const metadata = getMetadata(sourcePuzzle);
+	// metadata.title = 'TEST TITLE';
+	// metadata.author = 'TEST AUTHOR';
+	// metadata.rules = 'TEST RULES';
+	// metadata.settings = { nogrid: 1 };
+	// appState.metadataState = { sourcePuzzle, metadata, dialogVisible: true };
 });
 
 interface AppActionItem {
@@ -291,5 +301,11 @@ function PasteNew(_: any) {
 
 .p-checkbox {
 	scale: 0.8; /* Make checkbox smaller */
+}
+</style>
+
+<style>
+.p-select-list-container {
+	max-height: 20rem !important; /* Prevent scroll in Action dropdown */
 }
 </style>
