@@ -12,13 +12,12 @@ import { useUniqueToast } from '@/composables/useUniqueToast';
 import { onMounted, ref, watch } from 'vue';
 import MetadataEditor from './MetadataEditor.vue';
 import type { MetadataState } from '@/edit-metadata';
-import { getMetadata, updateMetadata } from '@/edit-metadata';
+import { updateMetadata } from '@/edit-metadata';
 import stringifyPretty from 'json-stringify-pretty-compact';
 import { gtag } from '@/gtag.js';
 import { ConverterError } from '@/converter-error.ts';
 import { actionCreateURL, actionCreateShortURL, actionConvertToJson, actionEditMetadata, makeUrl } from '@/puzzel-actions.ts';
 import { convertInputToPuzzleId } from '@/puzzle-converter.ts';
-import type { SclPuzzle } from '@/sclpuzzle.ts';
 
 const appState = useAppState();
 const { converterTargets } = appState;
