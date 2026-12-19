@@ -14,11 +14,6 @@ html * {
 	user-select: none;
 }
 
-:root {
-	/* font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; */
-	/* font-variation-settings: normal; */
-}
-
 html,
 body,
 textarea {

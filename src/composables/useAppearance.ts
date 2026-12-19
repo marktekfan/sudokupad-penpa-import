@@ -6,7 +6,7 @@ import { usePreferredDark, useStorage } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import type { BasicColorMode, BasicColorSchema } from '@vueuse/core/index.cjs';
 
-import { updatePrimaryPalette } from '@primevue/themes';
+import { updatePreset } from '@primevue/themes';
 import { palette } from '@primevue/themes';
 
 export const appearenceIcon = ref('');
@@ -22,11 +22,14 @@ export function useAppearance() {
 	const appearance = useStorage<BasicColorSchema>('appearance', 'auto');
 	const themePalette = useStorage<string>('palette', 'amber');
 
-	function getAppearance(preference: BasicColorSchema) : BasicColorMode {
+	function getAppearance(preference: BasicColorSchema): BasicColorMode {
 		switch (preference) {
-			case 'light': return 'light'
-			case 'dark': return 'dark'
-			default: return preferDark.value ? 'dark' : 'light';			
+			case 'light':
+				return 'light';
+			case 'dark':
+				return 'dark';
+			default:
+				return preferDark.value ? 'dark' : 'light';
 		}
 	}
 
@@ -43,9 +46,17 @@ export function useAppearance() {
 		document.head.appendChild(link); // add or move
 	}
 
-	watch(themePalette, newVal => {
-		updatePrimaryPalette(palette(`{${newVal}}`));
-	});
+	watch(
+		themePalette,
+		newVal => {
+			updatePreset({
+				semantic: {
+					primary: palette(`{${newVal}}`),
+				},
+			});
+		},
+		{ immediate: true },
+	);
 
 	watch(
 		[appearance, preferDark],
@@ -53,10 +64,10 @@ export function useAppearance() {
 			const element = document.querySelector('html');
 			const darkOrLight = getAppearance(newAppearance);
 			setPrismTheme(darkOrLight);
-			element?.classList.toggle('my-app-dark', darkOrLight === 'dark');	
+			element?.classList.toggle('my-app-dark', darkOrLight === 'dark');
 			appearenceIcon.value = icons[newAppearance];
 		},
-		{ immediate: true }
+		{ immediate: true },
 	);
 
 	return appearance;

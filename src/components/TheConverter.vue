@@ -18,6 +18,7 @@ import { gtag } from '@/gtag.js';
 import { ConverterError } from '@/converter-error.ts';
 import { actionCreateURL, actionCreateShortURL, actionConvertToJson, actionEditMetadata, makeUrl } from '@/puzzel-actions.ts';
 import { convertInputToPuzzleId } from '@/puzzle-converter.ts';
+import { mountApi } from '@/app-api.ts';
 
 const appState = useAppState();
 const { converterTargets } = appState;
@@ -38,6 +39,8 @@ onMounted(async () => {
 	const url = urlParams.get('url') && window.location.href.split('url=', 2)[1];
 	const testMode = urlParams.get('test');
 	const port = urlParams.get('port') || testMode;
+
+	mountApi();
 
 	if (port) {
 		const portNr = Number(port) > 0 ? Number(port) : 5173;
@@ -60,15 +63,6 @@ onMounted(async () => {
 			appState.input = localStorage.getItem('testurl') ?? '';
 		}
 	}
-
-	// /// TEST Metadata Editor
-	// const sourcePuzzle = {} as SclPuzzle;
-	// const metadata = getMetadata(sourcePuzzle);
-	// metadata.title = 'TEST TITLE';
-	// metadata.author = 'TEST AUTHOR';
-	// metadata.rules = 'TEST RULES';
-	// metadata.settings = { nogrid: 1 };
-	// appState.metadataState = { sourcePuzzle, metadata, dialogVisible: true };
 });
 
 interface AppActionItem {

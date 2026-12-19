@@ -11,7 +11,14 @@ import { fpuzHasDynamicFog, convertDynamicFog } from './foglink-feature';
 import { convertMetadata } from './edit-metadata';
 import { gtag } from './gtag';
 import { reducePuzzleData } from './puzzle-reduce';
-import { addSettingsToPuzzleId, copySettings, getSettingsFromURLAndMetadata, settingsToOptions, takePuzzleSettings } from './puzzle-settings';
+import {
+	addSettingsToPuzzle,
+	addSettingsToPuzzleId,
+	copySettings,
+	getSettingsFromURLAndMetadata,
+	settingsToOptions,
+	takePuzzleSettings,
+} from './puzzle-settings';
 
 const reFpuzzlesUrl = /^\s*(http[s]?:\/\/)?([a-z]+\.)?f-puzzles.com\/.*\?load=(?<fpuzzleid>[^&]+)/;
 const reSudokuPadUrl = /^\s*(?<puzzleid>sudokupad:\/\/puzzle\/(.+))/;
@@ -25,7 +32,7 @@ function encodeSCLPuzzle(puzzle: SclPuzzle | string, settings?: Dictionary) {
 	return addSettingsToPuzzleId('scl' + SP_loadFPuzzle.compressPuzzle(zip(puzzle)), settings);
 }
 
-function puzzleToPuzzleId(puzzle: any): string {
+export function puzzleToPuzzleId(puzzle: any): string {
 	// scl content
 	if (isSclFormat(puzzle)) {
 		const sclPuzzle = puzzle as SclPuzzle;
@@ -280,4 +287,34 @@ function _convertPuzzleData(puzzle: any, flags: FlagValues, urlSettings?: Dictio
 	}
 
 	return anyUpdate;
+}
+
+export async function convertInputToPuzzle(inputOrUrl: string, flags: FlagValues) {
+	if (inputOrUrl.includes('{')) {
+		// Remove leading and trailing whitespace and quotes from the JSON string
+		const json = inputOrUrl.replace(/^[\s'"]+/, '').replace(/[\s'"]+$/, '');
+		try {
+			let puzzle = JSON.parse(json);
+			return puzzle;
+		} catch (ex: any) {
+			throw new ConverterError(ex.message);
+		}
+	}
+
+	const puzzleId = await convertInputToPuzzleId(inputOrUrl, flags);
+	if (!puzzleId) {
+		throw new ConverterError('Not a recognized puzzle URL');
+	}
+
+	const puzzle = await convertPuzzleIdToPuzzle(puzzleId, false); // Don't convert f-puzzle to scl
+	if (!isSclFormat(puzzle) && !isFPuzzlesFormat(puzzle)) {
+		throw new ConverterError('Not a recognized puzzle format', 'warn');
+	}
+
+	_convertPuzzleData(puzzle, flags);
+
+	const puzzleSettings = getSettingsFromURLAndMetadata(puzzleId, puzzle);
+	addSettingsToPuzzle(puzzle, puzzleSettings);
+
+	return puzzle;
 }

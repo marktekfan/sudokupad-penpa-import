@@ -97,7 +97,7 @@ export class ConverterFlags {
 
 	obtain() {
 		try {
-			let state = JSON.parse(localStorage.getItem('flags') || '') || {};
+			let state = JSON.parse(localStorage.getItem('flags') || '{}');
 			for (let name in flagDescriptions) {
 				let flagdef = flagDescriptions[name as FlagName] as FlagDescription;
 				if (flagdef.persist && state[name] !== undefined) {

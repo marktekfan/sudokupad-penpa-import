@@ -195,7 +195,7 @@ app.use(pinia);
 // PrimeVue
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
-import ConfirmPopup from 'primevue/confirmpopup';	
+import ConfirmPopup from 'primevue/confirmpopup';
 import Dialog from 'primevue/dialog';
 import Drawer from 'primevue/drawer';
 import Fieldset from 'primevue/fieldset';
@@ -212,12 +212,20 @@ import Tooltip from 'primevue/tooltip';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 
-import { updatePrimaryPalette, palette } from '@primevue/themes';
+import { palette, definePreset } from '@primevue/themes';
+import { useStorage } from '@vueuse/core';
+
+const appPalette = useStorage<string>('palette', 'amber');
+const MyPreset = definePreset(Aura, {
+	semantic: {
+		primary: palette(`{${appPalette.value}}`),
+	},
+});
 
 app.use(PrimeVue, {
 	// Default theme configuration
 	theme: {
-		preset: Aura,
+		preset: MyPreset,
 		options: {
 			prefix: 'p',
 			darkModeSelector: '.my-app-dark',
@@ -225,8 +233,6 @@ app.use(PrimeVue, {
 		},
 	},
 });
-
-updatePrimaryPalette(palette('{amber}'));
 
 import ConfirmationService from 'primevue/confirmationservice';
 app.use(ConfirmationService);
