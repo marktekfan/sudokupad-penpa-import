@@ -290,19 +290,20 @@ function _convertPuzzleData(puzzle: any, flags: FlagValues, urlSettings?: Dictio
 }
 
 export async function convertInputToPuzzle(inputOrUrl: string, flags: FlagValues) {
-	if (inputOrUrl.includes('{')) {
-		// Remove leading and trailing whitespace and quotes from the JSON string
-		const json = inputOrUrl.replace(/^[\s'"]+/, '').replace(/[\s'"]+$/, '');
-		try {
-			let puzzle = JSON.parse(json);
-			if (isFPuzzlesFormat(puzzle) && flags?.fpuzzles2scl) {
-				puzzle = SP_loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
-			}
-			return puzzle;
-		} catch (ex: any) {
-			throw new ConverterError(ex.message);
-		}
-	}
+	// if (inputOrUrl.includes('{')) {
+	// 	// Remove leading and trailing whitespace and quotes from the JSON string
+	// 	const json = inputOrUrl.replace(/^[\s'"]+/, '').replace(/[\s'"]+$/, '');
+	// 	try {
+	// 		let puzzle = JSON.parse(json);
+	// 		if (isFPuzzlesFormat(puzzle) && flags?.fpuzzles2scl) {
+	// 			puzzle = SP_loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
+	// 		}
+	// 		_convertPuzzleData(puzzle, flags);
+	// 		return puzzle;
+	// 	} catch (ex: any) {
+	// 		throw new ConverterError(ex.message);
+	// 	}
+	// }
 
 	const puzzleId = await convertInputToPuzzleId(inputOrUrl, flags);
 	if (!puzzleId) {

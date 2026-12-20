@@ -4,6 +4,7 @@ import { convertInputToPuzzle, puzzleToPuzzleId } from './puzzle-converter';
 import { makeUrl } from './puzzel-actions';
 import { ConverterFlags, type FlagName } from './converter-flags';
 import { AppVersion } from './appversion';
+import { gtag } from './gtag';
 
 type PuzzleTransformer = (json: Dictionary) => Dictionary | undefined;
 
@@ -46,9 +47,9 @@ function transformPuzzle(puzzle: Dictionary, tr: PuzzleTransformer): Dictionary 
 async function transformJSON(arg1: any, arg2: any) {
 	const appState = useAppState();
 	const converterFlags = new ConverterFlags();
-    converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
-    converterFlags.setValue('fpuzzles2scl', true);
-    
+	converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
+	// converterFlags.setValue('fpuzzles2scl', true);
+
 	const tr: PuzzleTransformer = typeof arg1 === 'function' ? arg1 : typeof arg2 === 'function' ? arg2 : undefined;
 	const input = typeof arg1 === 'string' ? arg1 : appState.input;
 
@@ -57,14 +58,17 @@ async function transformJSON(arg1: any, arg2: any) {
 
 	const prettyFormat = (obj: unknown) => stringifyPretty(obj, { maxLength: 150 });
 	appState.input = prettyFormat(result);
+
+	gtag('event', 'transformJSON');
+
 	return puzzle;
 }
 
 async function transformURL(arg1: any, arg2: any) {
 	const appState = useAppState();
 	const converterFlags = new ConverterFlags();
-    converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
-    converterFlags.setValue('fpuzzles2scl', true);
+	converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
+	// converterFlags.setValue('fpuzzles2scl', true);
 
 	const tr: PuzzleTransformer = typeof arg1 === 'function' ? arg1 : typeof arg2 === 'function' ? arg2 : undefined;
 	const input = typeof arg1 === 'string' ? arg1 : appState.input;
@@ -75,5 +79,8 @@ async function transformURL(arg1: any, arg2: any) {
 
 	let newUrl = makeUrl(puzzleId);
 	appState.outputUrl = newUrl;
+
+	gtag('event', 'transformURL');
+
 	return newUrl;
 }
