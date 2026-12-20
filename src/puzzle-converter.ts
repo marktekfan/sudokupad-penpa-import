@@ -295,6 +295,9 @@ export async function convertInputToPuzzle(inputOrUrl: string, flags: FlagValues
 		const json = inputOrUrl.replace(/^[\s'"]+/, '').replace(/[\s'"]+$/, '');
 		try {
 			let puzzle = JSON.parse(json);
+			if (isFPuzzlesFormat(puzzle) && flags?.fpuzzles2scl) {
+				puzzle = SP_loadFPuzzle.parseFPuzzle(puzzle) as SclPuzzle;
+			}
 			return puzzle;
 		} catch (ex: any) {
 			throw new ConverterError(ex.message);

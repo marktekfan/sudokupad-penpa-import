@@ -2,7 +2,7 @@ import stringifyPretty from 'json-stringify-pretty-compact';
 import { useAppState } from './stores/appState';
 import { convertInputToPuzzle, puzzleToPuzzleId } from './puzzle-converter';
 import { makeUrl } from './puzzel-actions';
-import { ConverterFlags } from './converter-flags';
+import { ConverterFlags, type FlagName } from './converter-flags';
 import { AppVersion } from './appversion';
 
 type PuzzleTransformer = (json: Dictionary) => Dictionary | undefined;
@@ -46,7 +46,9 @@ function transformPuzzle(puzzle: Dictionary, tr: PuzzleTransformer): Dictionary 
 async function transformJSON(arg1: any, arg2: any) {
 	const appState = useAppState();
 	const converterFlags = new ConverterFlags();
-
+    converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
+    converterFlags.setValue('fpuzzles2scl', true);
+    
 	const tr: PuzzleTransformer = typeof arg1 === 'function' ? arg1 : typeof arg2 === 'function' ? arg2 : undefined;
 	const input = typeof arg1 === 'string' ? arg1 : appState.input;
 
@@ -61,6 +63,8 @@ async function transformJSON(arg1: any, arg2: any) {
 async function transformURL(arg1: any, arg2: any) {
 	const appState = useAppState();
 	const converterFlags = new ConverterFlags();
+    converterFlags.setFlagValues(appState.selectedFlags as FlagName[]);
+    converterFlags.setValue('fpuzzles2scl', true);
 
 	const tr: PuzzleTransformer = typeof arg1 === 'function' ? arg1 : typeof arg2 === 'function' ? arg2 : undefined;
 	const input = typeof arg1 === 'string' ? arg1 : appState.input;
