@@ -14,10 +14,10 @@ export function mountApi() {
 	app.transformURL = transformURL;
 
 	console.log(
-`* =============================
+		`* =============================
 * ${AppVersion.name} v${AppVersion.version} by MarkTekfan
 *
-* console api:
+* console api:  (Experimental: This API may be changed or removed in the future.)
 * await app.transformJSON(MyTransformer) // Convert UI input to JSON and transform puzzle
 * await app.transformURL(MyTransformer) // Convert UI input to URL and transform puzzle
 *
