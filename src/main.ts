@@ -210,9 +210,9 @@ import Toolbar from 'primevue/toolbar';
 import Tooltip from 'primevue/tooltip';
 
 import PrimeVue from 'primevue/config';
-import Aura from '@primevue/themes/aura';
+import Aura from '@primeuix/themes/aura';
 
-import { palette, definePreset } from '@primevue/themes';
+import { palette, definePreset } from '@primeuix/themes';
 import { useStorage } from '@vueuse/core';
 
 const appPalette = useStorage<string>('palette', 'amber');
@@ -232,6 +232,8 @@ app.use(PrimeVue, {
 			cssLayer: false,
 		},
 	},
+	license:
+		/* LICENSE KEY *∕                          																																																			   */ 'eyJpZCI6IjAwYzg1NTY1LTM1NzYtNDkzMi04Zjg3LTMyZjgxN2Q4Y2Q3NSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3OTc5NTMzMDUsImV4cCI6MTgyOTQ4OTMwNX0.aRVKvZ6Yf3Ij7erdgtsQEHPPvQEdcA9uIozlCIsO7G45mHDFiOFgjSfbTZtGVerWNNwuyLdcb1viM-owdA0bBg',
 });
 
 import ConfirmationService from 'primevue/confirmationservice';
