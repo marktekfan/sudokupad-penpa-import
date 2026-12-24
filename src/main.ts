@@ -1,5 +1,4 @@
 import './style.css';
-import './flex-ml.css';
 import 'primeicons/primeicons.css';
 
 import { createApp } from 'vue';

@@ -8,6 +8,7 @@ import Prism from 'prismjs';
 import '@/prism/plugins/line-highlight/prism-line-highlight';
 import '@/prism/plugins/line-highlight/prism-line-highlight.css';
 import { unrefElement } from '@vueuse/core';
+import IconTimes from '@primeicons/vue/times';
 
 const emit = defineEmits(['pasteNew']);
 const model = defineModel({ default: '' });
@@ -287,13 +288,14 @@ Prism.languages.url = Prism.languages.uri;
 
 <template>
 	<div class="relative">
-		<Button outlined id="clearbutton" icon="pi pi-times" class="p-1 w-0" v-show="input" @click="ClearInput"></Button>
+		<Button outlined id="clearbutton" class="px-1 py-0" v-show="input" @click="ClearInput">
+			<IconTimes :size="22"/>
+		</Button>
 		<div>
 			<div v-if="errorMessage" inert class="error-message">
 				<span>{{ errorMessage }}</span>
 			</div>
 			<Textarea
-				class="shadow-2"
 				:class="{ 'language-json': isJson, 'language-url': isUrl }"
 				id="editing"
 				ref="editing"
