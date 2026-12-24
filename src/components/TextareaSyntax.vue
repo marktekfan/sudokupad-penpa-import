@@ -288,7 +288,7 @@ Prism.languages.url = Prism.languages.uri;
 
 <template>
 	<div class="relative">
-		<Button outlined id="clearbutton" class="px-1 py-0" v-show="input" @click="ClearInput">
+		<Button outlined id="clearbutton" class="px-1! py-0!" v-show="input" @click="ClearInput">
 			<IconTimes :size="22"/>
 		</Button>
 		<div>
