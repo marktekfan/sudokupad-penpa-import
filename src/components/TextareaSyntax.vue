@@ -336,7 +336,7 @@ textarea {
 
 .error-message {
 	position: absolute;
-	top: 0;
+	top: -0.5rem;
 	left: 0rem;
 	font-size: 1rem;
 	width: min(55rem, 100%);
@@ -346,7 +346,7 @@ textarea {
 	margin-right: 3.5rem;
 	background-color: #ffdddd;
 	border: 2px solid red;
-	padding: 1px 5px;
+	padding: 0px 5px;
 	float: right;
 }
 .my-app-dark .error-message > span {

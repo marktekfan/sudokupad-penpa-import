@@ -36,3 +36,18 @@ html {
 		@apply dark:text-blue-400 underline;
 	}
 }
+
+/* Toast message styles, make them more visible in dark mode */
+.p-toast-message {
+	--p-toast-error-background: light-dark(color-mix(in srgb, var(--p-red-50), transparent 5%), color-mix(in srgb, var(--p-red-950), transparent 10%));
+	--p-toast-warn-background: light-dark(color-mix(in srgb,var(--p-yellow-50),transparent 5%),color-mix(in srgb,var(--p-yellow-950),transparent 10%));
+	--p-toast-info-background: light-dark(color-mix(in srgb,var(--p-blue-50),transparent 5%),color-mix(in srgb,var(--p-blue-950),transparent 10%));
+	--p-toast-success-background: light-dark(color-mix(in srgb,var(--p-green-50),transparent 5%),color-mix(in srgb,var(--p-green-950),transparent 10%));
+	--p-toast-secondary-background: light-dark(var(--p-surface-100),var(--p-surface-800));
+
+	--p-toast-error-color: light-dark(var(--p-red-600), var(--p-red-400));
+	--p-toast-warn-color: light-dark(var(--p-yellow-600), var(--p-yellow-400));
+	--p-toast-info-color: light-dark(var(--p-blue-600), var(--p-blue-400));
+	--p-toast-success-color: light-dark(var(--p-green-600), var(--p-green-400));
+	--p-toast-secondary-color: light-dark(var(--p-surface-600), var(--p-surface-400));
+}
