@@ -107,6 +107,8 @@ typings/
 # vuepress build output
 .vuepress/dist
 
+components.d.ts
+
 # Serverless directories
 .serverless/
 
