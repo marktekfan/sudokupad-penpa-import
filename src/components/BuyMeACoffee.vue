@@ -5,13 +5,17 @@ defineProps<{
 </script>
 
 <template>
-	<a id="kofi-donate-button" class="inline-block bg-[#00b9fe]! px-3 py-2 rounded-full font-bold no-underline!" :href="href" target="_blank" rel="noopener">
-		<img src="https://storage.ko-fi.com/cdn/cup-border.png" class="inline w-10 kofi-logo-animation" />
-		<span class="ml-2 align-middle text-white text-shadow-md">Buy Me a Coffee</span>
+	<a id="kofi-donate-button" class="px-3 py-2 inline-flex gap-2 bg-[#FF6433]! rounded-lg text-md no-underline!" :href="href" target="_blank" rel="noopener">
+		<img src="https://storage.ko-fi.com/cdn/cup-border.png" class="inline w-8 kofi-logo-animation" />
+		<span class="text-primary-contrast! font-semibold tracking-normal " >Support me on Ko-fi</span>
 	</a>
 </template>
 
 <style scoped>
+a {
+	font-variant-ligatures: no-common-ligatures;
+}
+
 .kofi-logo-animation {
 	animation: kofi-shake 8s infinite;
 }

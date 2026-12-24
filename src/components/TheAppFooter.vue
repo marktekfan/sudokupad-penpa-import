@@ -24,10 +24,10 @@ import BuyMeACoffee from './BuyMeACoffee.vue';
 			<span>SudokuPad is created by <a href="https://svencodes.com" target="_blank">Sven Neumann</a></span>
 		</div>
 
-		<div class="mt-3">
-			<div class="my-1">If you like what I do, you can buy me a coffee or some bits!</div>
-			<div class="my-1"><span class="mr-2">BTC:</span><span class="select-all">bc1qrjgr9caqkwgyxpf4hq2vcpte7kms8ezkwpxu5a</span></div>
-			<BuyMeACoffee href="https://ko-fi.com/marktekfan" />
+		<div>
+			<div class="mt-5">If you like what I do, you can buy me a coffee on Ko-fi or some bits!</div>
+			<div><span class="mr-2">BTC:</span><span class="select-all">bc1qrjgr9caqkwgyxpf4hq2vcpte7kms8ezkwpxu5a</span></div>
+			<BuyMeACoffee href="https://ko-fi.com/marktekfan" class="my-1"/>
 		</div>
 	</section>
 </template>

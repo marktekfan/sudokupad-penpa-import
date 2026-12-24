@@ -22,6 +22,8 @@ html {
 	-webkit-touch-callout: none;
 	-webkit-user-select: none;
 	user-select: none;
+
+	font-variant-ligatures: no-common-ligatures;
 }
 
 .credits a {

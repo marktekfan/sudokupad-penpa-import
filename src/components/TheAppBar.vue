@@ -18,7 +18,7 @@ const sidebarVisible = ref(false);
 		</template>
 		<TheAppMenu />
 	</Drawer>
-	<Toolbar class="rounded-none! border-none bg-primary! text-primary-contrast! p-1!">
+	<Toolbar class="rounded-none! border-none! bg-primary! text-primary-contrast! p-1!" >
 		<template #start>
 			<Button
 				@click="sidebarVisible = true"
