@@ -2,6 +2,8 @@ import { Color, set_line_style, set_font_style, set_circle_style } from './penpa
 import { PenpaTools } from './penpa-tools';
 import { PenpaToSclConverter } from './penpa-to-scl';
 
+/* prettier-ignore */
+/** @type {typeof import('./penpa-symbol').PenpaSymbol} */
 export const PenpaSymbol = (() => {
 	function _constructor(puinfo, puzzle, size, decoder) {
 		this.pu = puinfo.pu;
