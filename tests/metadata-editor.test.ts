@@ -105,7 +105,7 @@ describe('MetadataEditor', () => {
 		await enterSetting(reopened.input, 'custom=1');
 		reopened.submit.click();
 		await nextTick();
-		expect(multiSelect.props<string[]>('options').filter((setting) => setting === 'custom=1')).toHaveLength(1);
+		expect((multiSelect.props('options') as string[]).filter((setting) => setting === 'custom=1')).toHaveLength(1);
 		expect(multiSelect.props('modelValue')).toEqual(['custom=1']);
 	});
 });

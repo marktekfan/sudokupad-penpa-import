@@ -119,8 +119,8 @@ function close() {
 		</section>
 		<template #footer>
 			<div class="inline-flex gap-3">
-				<Button label="Cancel" outlined severity="secondary" @click="close" autofocus />
-				<Button label="Save" @click="saveClick" autofocus />
+				<Button size="large" label="Cancel" outlined severity="secondary" @click="close" autofocus />
+				<Button size="large" label="Save" @click="saveClick" autofocus />
 			</div>
 		</template>
 	</Dialog>

@@ -5,7 +5,7 @@ defineProps<{
 </script>
 
 <template>
-	<a id="kofi-donate-button" class="px-3 py-2 inline-flex gap-2 bg-[#FF6433]! rounded-lg text-md no-underline!" :href="href" target="_blank" rel="noopener">
+	<a id="kofi-donate-button" class="pl-3 pr-4 py-2 inline-flex gap-2 bg-[#FF6433]! rounded-lg text-md no-underline!" :href="href" target="_blank" rel="noopener">
 		<img src="https://storage.ko-fi.com/cdn/cup-border.png" class="inline w-8 kofi-logo-animation" />
 		<span class="text-primary-contrast! font-semibold tracking-normal " >Support me on Ko-fi</span>
 	</a>

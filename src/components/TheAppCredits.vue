@@ -27,7 +27,7 @@ import BuyMeACoffee from './BuyMeACoffee.vue';
 		<div>
 			<div class="mt-5">If you like what I do, you can buy me a coffee on Ko-fi or some bits!</div>
 			<div><span class="mr-2">BTC:</span><span class="select-all">bc1qrjgr9caqkwgyxpf4hq2vcpte7kms8ezkwpxu5a</span></div>
-			<BuyMeACoffee href="https://ko-fi.com/marktekfan" class="my-1"/>
+			<BuyMeACoffee href="https://ko-fi.com/marktekfan" class="my-1" />
 		</div>
 	</section>
 </template>

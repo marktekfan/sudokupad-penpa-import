@@ -275,8 +275,6 @@ function PasteNew(_: any) {
 		<section v-if="appState.settingsVisible || appState.testMode">
 			<ConverterOptions v-model:selectedFlags="selectedFlags" />
 		</section>
-
-		<TheAppFooter />
 	</div>
 
 	<MetadataEditor v-model="metadataState" @update="onUpdateMetadata" teleport-to="body" />
