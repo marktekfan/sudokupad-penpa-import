@@ -310,7 +310,7 @@ Prism.languages.url = Prism.languages.uri;
 			>
 			</Textarea>
 			<pre id="highlighting" inert ref="highlighting">
-				<code id="highlighting-content" ref="highlighting-content"></code>
+				<code ref="highlighting-content"></code>
 			</pre>
 		</div>
 	</div>
@@ -320,10 +320,17 @@ Prism.languages.url = Prism.languages.uri;
 
 <style scoped>
 textarea {
+	margin-top: 0 !important;
 	resize: both;
 	width: min(55rem, 100%);
 	min-height: 3rem;
 	word-break: break-all;
+}
+
+#highlighting {
+	border: 1px solid transparent; /* same border as textarea */
+	z-index: 0;
+	visibility: hidden;
 }
 
 #clearbutton {
@@ -357,11 +364,12 @@ textarea {
 #editing,
 #highlighting {
 	/* Both elements need the same text and space styling so they are directly on top of each other */
-	margin-top: 0.25rem;
-	padding: 10px;
+	margin-top: 0.1rem;
+	padding: 6px;
 	width: min(55rem, 100%);
 	height: 150px;
 }
+
 #editing,
 #highlighting,
 #highlighting * {
@@ -384,11 +392,6 @@ textarea {
 
 #editing {
 	z-index: 1;
-}
-#highlighting {
-	z-index: 0;
-	visibility: hidden;
-	/* background-color: red; */
 }
 
 #editing[class*='language-'] + #highlighting {
