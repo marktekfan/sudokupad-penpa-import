@@ -9,6 +9,8 @@ import { storeToRefs } from 'pinia';
 import { appearenceIcon, icons } from '@/composables/useAppearance';
 import { gtag } from '@/gtag';
 
+const closeEvent = defineEmits(['close']);
+
 const appState = useAppState();
 const { appearance, settingsVisible } = storeToRefs(appState);
 
@@ -53,6 +55,10 @@ const appearanceMenuItems = [
 	},
 ];
 
+function appearanceSelected() {
+	closeEvent('close');
+}
+
 function changeTheme(event: MenuItemCommandEvent) {
 	if (event.item.key) {
 		appearance.value = event.item.key as BasicColorSchema;
@@ -64,7 +70,7 @@ function changeTheme(event: MenuItemCommandEvent) {
 	<div class="flex flex-col gap-4">
 		<label class="flex items-center gap-2">
 			<ToggleSwitch v-model="appState.settingsVisible" />
-			<div >Show Converter Options</div>
+			<div>Show Converter Options</div>
 		</label>
 		<div>
 			<Button @click="toggleAppearanceMenu">
@@ -73,7 +79,7 @@ function changeTheme(event: MenuItemCommandEvent) {
 					<span>{{ appearanceMenuItems[0].items.find(item => item.key === appearance)?.label }}</span>
 				</div>
 			</Button>
-			<Menu ref="menu" id="overlay_menu" :model="appearanceMenuItems" :popup="true">
+			<Menu ref="menu" id="overlay_menu" :model="appearanceMenuItems" :popup="true" @click="appearanceSelected">
 				<template #item="{ item, props }">
 					<a v-bind="props.action">
 						<span v-html="item.html"></span>

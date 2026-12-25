@@ -11,19 +11,16 @@ const sidebarVisible = ref(false);
 <template>
 	<Drawer v-model:visible="sidebarVisible" header="App Settings">
 		<template #header>
-			<div @click="$emit('hide')">App Settings</div>			
+			<div @click="$emit('hide')">App Settings</div>
 		</template>
 		<template #closeicon>
-			<IconTimes :size="22"/>
+			<IconTimes :size="22" />
 		</template>
-		<TheAppMenu />
+		<TheAppMenu @close="sidebarVisible = false" />
 	</Drawer>
-	<Toolbar class="rounded-none! border-none! bg-primary! text-primary-contrast! p-1!" >
+	<Toolbar class="rounded-none! border-none! bg-primary! text-primary-contrast! p-1! sticky top-0 z-1000">
 		<template #start>
-			<Button
-				@click="sidebarVisible = true"
-				v-tooltip="{ value: 'App Settings', showDelay: 600, hideDelay: 300 }"
-			>
+			<Button @click="sidebarVisible = true" v-tooltip="{ value: 'App Settings', showDelay: 600, hideDelay: 300 }">
 				<IconBars :size="26" />
 			</Button>
 			<img src="/appicon.png" style="height: 40px" />

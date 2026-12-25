@@ -13,8 +13,10 @@ const toast = useUniqueToast(useToast());
 <template>
 	<TheAppBar />
 	<Toast position="top-right" :pt="{ container: { class: 'shadow-6 border-left-3' } }" @close="toast.onClose" />
-	<TheConverter />
-	<TheAppCredits />
+	<section class="mx-3 mt-2.5">
+		<TheConverter />
+		<TheAppCredits />
+	</section>
 </template>
 
 <!-- ====================================================================== -->

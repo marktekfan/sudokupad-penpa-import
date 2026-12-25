@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import TheAppFooter from '@/components/TheAppFooter.vue';
 import TextareaSyntax from '@/components/TextareaSyntax.vue';
 import SvgSpinners90RingWithBg from '@/components/SvgSpinners90RingWithBg.vue';
 import { useAppState, type AppAction } from '@/stores/appState';
@@ -202,7 +201,7 @@ function PasteNew(_: any) {
 <!-- ====================================================================== -->
 
 <template>
-	<div id="appmain" class="space-y-3 mx-3 mt-2.5">
+	<div id="appmain" class="space-y-3">
 		<section class="text-lg">
 			<span class="my-2"> <b>Penpa+</b>, <b>f-puzzles</b>, <b>SudokuPad</b> or <b>tinyurl.com</b> URL or JSON </span>
 			<TextareaSyntax v-model="input" @paste-new="PasteNew"></TextareaSyntax>
