@@ -1,4 +1,4 @@
-const version = '0.65.4';
+const version = '0.66.0';
 const name = 'SudokuPad Penpa Converter';
 
 export class AppVersion {

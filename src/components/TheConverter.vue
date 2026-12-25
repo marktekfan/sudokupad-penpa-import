@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import TheAppFooter from '@/components/TheAppFooter.vue';
 import TextareaSyntax from '@/components/TextareaSyntax.vue';
 import SvgSpinners90RingWithBg from '@/components/SvgSpinners90RingWithBg.vue';
 import { useAppState, type AppAction } from '@/stores/appState';
@@ -19,6 +18,9 @@ import { ConverterError } from '@/converter-error.ts';
 import { actionCreateURL, actionCreateShortURL, actionConvertToJson, actionEditMetadata, makeUrl } from '@/puzzel-actions.ts';
 import { convertInputToPuzzleId } from '@/puzzle-converter.ts';
 import { mountApi } from '@/app-api.ts';
+import ConverterOptions from './ConverterOptions.vue';
+import IconCopy from '@primeicons/vue/copy';
+import IconExternalLink from '@primeicons/vue/external-link';
 
 const appState = useAppState();
 const { converterTargets } = appState;
@@ -83,7 +85,6 @@ const converterActions: AppActionItem[] = [
 selectedAction.value = converterActions[0].value;
 selectedTarget.value = converterTargets[0].value;
 
-const flagDescriptions = ConverterFlags.FlagDescriptions();
 const converterFlags = new ConverterFlags();
 
 const btnConvert = ref<HTMLButtonElement>(null!);
@@ -200,89 +201,82 @@ function PasteNew(_: any) {
 <!-- ====================================================================== -->
 
 <template>
-	<div id="appmain" class="flex flex-column gap-2 m-3 text-lg">
-		<div class="flex flex-column relative">
-			<span> <b>Penpa+</b>, <b>f-puzzles</b>, <b>SudokuPad</b> or <b>tinyurl.com</b> URL or JSON </span>
+	<div id="appmain" class="space-y-3">
+		<section class="text-lg">
+			<span class="my-2"> <b>Penpa+</b>, <b>f-puzzles</b>, <b>SudokuPad</b> or <b>tinyurl.com</b> URL or JSON </span>
 			<TextareaSyntax v-model="input" @paste-new="PasteNew"></TextareaSyntax>
-		</div>
-		<div class="flex justify-content-start flex-wrap align-items-center">
-			<label class="mr-2">Open in</label>
-			<Select
-				v-model="selectedTarget"
-				:options="converterTargets"
-				optionLabel="name"
-				optionValue="value"
-				option-disabled="disabled"
-				checkmark
-				placeholder="Select destination"
-			/>
+			<div class="flex justify-start flex-wrap items-baseline mt-3">
+				<label class="mr-2">Open in</label>
+				<Select
+					v-model="selectedTarget"
+					:options="converterTargets"
+					optionLabel="name"
+					optionValue="value"
+					option-disabled="disabled"
+					checkmark
+					placeholder="Select destination"
+				/>
 
-			<label class="ml-3 mr-2">Action</label>
-			<Select
-				v-model="selectedAction"
-				:options="converterActions"
-				optionLabel="name"
-				optionValue="value"
-				option-disabled="disabled"
-				checkmark
-				placeholder="Select an Action"
-			/>
-			<Button ref="btnConvert" class="ml-3" :loading="isConverting" @click="() => onConvertPuzzle()" :disabled="!input">
-				<div v-if="isConverting" class="flex align-items-center mx-0">
-					Converting... &nbsp;
-					<SvgSpinners90RingWithBg class="pi-spin" />
-				</div>
-				<div v-else class="flex align-items-center">Convert Puzzle</div>
-			</Button>
-		</div>
+				<label class="ml-3 mr-2">Action</label>
+				<Select
+					v-model="selectedAction"
+					:options="converterActions"
+					optionLabel="name"
+					optionValue="value"
+					option-disabled="disabled"
+					checkmark
+					placeholder="Select an Action"
+				/>
+				<Button ref="btnConvert" :loading="isConverting" @click="() => onConvertPuzzle()" :disabled="!input" class="ml-3">
+					<div class="text-lg">
+						<div v-if="isConverting" class="flex items-center mx-0">
+							<span>Converting...</span>
+							<SvgSpinners90RingWithBg class="ml-1" />
+						</div>
+						<div v-else>Convert Puzzle</div>
+					</div>
+				</Button>
+			</div>
+		</section>
 
-		<div v-show="selectedAction == 'create-url' || selectedAction == 'create-short-url' || outputUrl" class="flex flex-column gap-1">
-			<span> Generated URL </span>
+		<section class="flex flex-col gap-1 text-lg">
+			<span> Generated URL</span>
 			<Textarea
 				ref="outputTextArea"
-				class="text-sm p-1 shadow-2"
 				spellcheck="false"
 				readonly
+				@click="unrefElement(outputTextArea)?.select()"
 				v-model="outputUrl"
 				rows="4"
 				cols="120"
-				placeholder=""
-			></Textarea>
-			<div class="flex h-4rem">
+				class="leading-4!"
+			/>
+			<div class="flex my-2 gap-5">
 				<div>
-					<Button label="Open URL" @click="OpenUrl" :disabled="!outputUrl" class="my-2"></Button>
+					<Button @click="OpenUrl" :disabled="!outputUrl" class="">
+						<div class="flex items-center text-lg space-x-1">
+							<div>Open URL</div>
+							<IconExternalLink :size="20" />
+						</div>
+					</Button>
 				</div>
 				<div>
-					<Button
-						icon-pos="right"
-						icon="pi pi-copy"
-						label="Copy URL to clipboard"
-						@click="CopyUrlToClipboard"
-						:disabled="!outputUrl"
-						class="my-2 ml-3"
-					></Button>
+					<Button @click="CopyUrlToClipboard" :disabled="!outputUrl" xclass="my-2 ml-3">
+						<div class="flex items-center text-lg space-x-1">
+							<div>Copy URL to clipboard</div>
+							<IconCopy :size="22" />
+						</div>
+					</Button>
 				</div>
 			</div>
-		</div>
+		</section>
 
-		<MetadataEditor v-model="metadataState" @update="onUpdateMetadata" />
-
-		<div v-if="appState.settingsVisible || appState.testMode">
-			<Fieldset legend="Converter Options" class="shadow-2">
-				<div class="card flex justify-content-start">
-					<div class="flex flex-column gap-1">
-						<div v-for="category of flagDescriptions.filter(flag => !flag.hidden)" :key="category.key" class="flex align-items-center">
-							<Checkbox v-model="selectedFlags" :inputId="category.key" name="category" :value="category.key" class="h-3" />
-							<label :for="category.key" class="pl-2">{{ category.title }}</label>
-						</div>
-					</div>
-				</div>
-			</Fieldset>
-		</div>
-		<div v-else class="my-5"></div>
-
-		<TheAppFooter />
+		<section v-if="appState.settingsVisible || appState.testMode">
+			<ConverterOptions v-model:selectedFlags="selectedFlags" />
+		</section>
 	</div>
+
+	<MetadataEditor v-model="metadataState" @update="onUpdateMetadata" teleport-to="body" />
 </template>
 
 <!-- ====================================================================== -->
@@ -292,13 +286,19 @@ function PasteNew(_: any) {
 	max-width: min(55rem, 100%);
 }
 
-.p-checkbox {
-	scale: 0.8; /* Make checkbox smaller */
+.p-select {
+	--p-select-font-size: var(--text-md); /* Adjust font size for select */
 }
-</style>
 
-<style>
+.p-select-list {
+	--p-select-option-font-size: var(--text-md); /* Adjust font size for select */
+}
+
 .p-select-list-container {
 	max-height: 20rem !important; /* Prevent scroll in Action dropdown */
+}
+
+.p-fieldset-legend-label {
+	--p-fieldset-legend-font-size: var(--text-lg);
 }
 </style>

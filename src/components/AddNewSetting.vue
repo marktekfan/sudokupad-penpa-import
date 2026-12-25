@@ -44,7 +44,7 @@ function open(event: MouseEvent) {
 	/>
 	<ConfirmPopup v-on:click.stop.passive :group="id" :pt="{ root: { 'aria-labelledby': `${id}-title` } }">
 		<template #container="{ message, acceptCallback, rejectCallback }">
-			<form class="flex flex-column gap-2 p-3" @submit.prevent="acceptCallback" @keydown.esc.stop="rejectCallback">
+			<form class="flex flex-col gap-2 p-3" @submit.prevent="acceptCallback" @keydown.esc.stop="rejectCallback">
 				<label :id="`${id}-title`" :for="id" class="font-semibold">{{ message.message }}</label>
 				<small :id="`${id}-hint`">Enter a setting as: <code>name=value</code></small>
 				<!-- <small :id="`${id}-error`" aria-live="polite">{{ invalid ? 'Setting format is e.g.: name=1' : '' }}</small> -->

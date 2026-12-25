@@ -1,61 +1,58 @@
-* {
-	box-sizing: border-box;
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+@theme {
+	/* --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; */
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+		'Noto Color Emoji';
+	--font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 
+@custom-variant dark (&:where(.my-app-dark, .my-app-dark *));
+
 html {
+	/* Prevent text size adjustment on mobile browsers */
 	-moz-text-size-adjust: none;
 	-webkit-text-size-adjust: none;
 	text-size-adjust: none;
-}
 
-html * {
+	/* Prevent text selection on all elements by default, except for inputs, textareas, and selectable elements */
 	-webkit-touch-callout: none;
 	-webkit-user-select: none;
 	user-select: none;
+
+	font-variant-ligatures: no-common-ligatures;
 }
 
-html,
-body,
-textarea {
-	font-family: Roboto, Arial, Helvetica, sans-serif;
-	/* font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', normal; */
-	/* font-variation-settings: normal; */
+.credits a {
+	@apply tracking-wide;
+	@apply text-blue-800 underline;
+	@apply dark:text-blue-200 underline;
 
-	font-size: 1rem;
-	font-weight: normal;
-}
-
-.xp-component {
-	font-size: 1rem;
+	&:hover {
+		@apply text-blue-500 underline;
+		@apply dark:text-blue-400 underline;
+	}
 }
 
-html input,
-html textarea,
-html .btn,
-.selectable,
-.selectable * {
-	-webkit-touch-callout: text;
-	-webkit-user-select: text;
-	user-select: text;
+/* Toast message styles, make them more visible in dark mode */
+.p-toast-message {
+	--p-toast-error-background: light-dark(color-mix(in srgb, var(--p-red-50), transparent 5%), color-mix(in srgb, var(--p-red-950), transparent 10%));
+	--p-toast-warn-background: light-dark(color-mix(in srgb, var(--p-yellow-50), transparent 5%), color-mix(in srgb, var(--p-yellow-950), transparent 10%));
+	--p-toast-info-background: light-dark(color-mix(in srgb, var(--p-blue-50), transparent 5%), color-mix(in srgb, var(--p-blue-950), transparent 10%));
+	--p-toast-success-background: light-dark(color-mix(in srgb, var(--p-green-50), transparent 5%), color-mix(in srgb, var(--p-green-950), transparent 10%));
+	--p-toast-secondary-background: light-dark(var(--p-surface-100), var(--p-surface-800));
+
+	--p-toast-error-color: light-dark(var(--p-red-600), var(--p-red-400));
+	--p-toast-warn-color: light-dark(var(--p-yellow-600), var(--p-yellow-400));
+	--p-toast-info-color: light-dark(var(--p-blue-600), var(--p-blue-400));
+	--p-toast-success-color: light-dark(var(--p-green-600), var(--p-green-400));
+	--p-toast-secondary-color: light-dark(var(--p-surface-600), var(--p-surface-400));
 }
 
-/* customize Toast message */
-.xp-toast-message {
-	border: 0;
-	border-left: 6px;
-	border-style: solid;
-}
-
-/* missing PrimeFlex classes */
-.min-h-1rem {
-	min-height: 1rem;
-}
-.min-h-2rem {
-	min-height: 2rem;
-}
-.min-h-3rem {
-	min-height: 3rem;
-}
-.min-h-4rem {
-	min-height: 4rem;
+/* Position the toast messages with a maximum right offset */
+.p-toast {
+	right: max(20px, 100% - 80rem) !important;
 }

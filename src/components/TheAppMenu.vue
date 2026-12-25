@@ -9,6 +9,8 @@ import { storeToRefs } from 'pinia';
 import { appearenceIcon, icons } from '@/composables/useAppearance';
 import { gtag } from '@/gtag';
 
+const closeEvent = defineEmits(['close']);
+
 const appState = useAppState();
 const { appearance, settingsVisible } = storeToRefs(appState);
 
@@ -23,9 +25,9 @@ const toggleAppearanceMenu = async (event: any) => {
 
 watch(settingsVisible, visible => {
 	gtag('event', 'toggle_converter_options', {
-		'settings_visible': visible
+		settings_visible: visible,
 	});
-})
+});
 
 const appearanceMenuItems = [
 	{
@@ -53,32 +55,34 @@ const appearanceMenuItems = [
 	},
 ];
 
+function appearanceSelected() {
+	closeEvent('close');
+}
+
 function changeTheme(event: MenuItemCommandEvent) {
 	if (event.item.key) {
 		appearance.value = event.item.key as BasicColorSchema;
-		//appearanceMenuItems[0].items.findIndex(item => item.key === appearance.value)
 	}
 }
 </script>
 
 <template>
-	<div class="flex flex-column gap-4">
-		<!-- <div class="m-10"></div> -->
-		<label class="flex align-items-center gap-2">
+	<div class="flex flex-col gap-4">
+		<label class="flex items-center gap-2">
 			<ToggleSwitch v-model="appState.settingsVisible" />
 			<div>Show Converter Options</div>
 		</label>
 		<div>
 			<Button @click="toggleAppearanceMenu">
-				<div class="flex align-items-center gap-2">
-					<span class="flex align-items-center" v-html="appearenceIcon"></span>
+				<div class="flex items-center gap-2">
+					<span v-html="appearenceIcon"></span>
 					<span>{{ appearanceMenuItems[0].items.find(item => item.key === appearance)?.label }}</span>
 				</div>
 			</Button>
-			<Menu ref="menu" id="overlay_menu" :model="appearanceMenuItems" :popup="true">
+			<Menu ref="menu" id="overlay_menu" :model="appearanceMenuItems" :popup="true" @click="appearanceSelected">
 				<template #item="{ item, props }">
 					<a v-bind="props.action">
-						<span class="flex align-items-center mr-2" v-html="item.html"></span>
+						<span v-html="item.html"></span>
 						<span>{{ item.label }}</span>
 					</a>
 				</template>

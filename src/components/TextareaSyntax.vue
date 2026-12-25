@@ -8,6 +8,7 @@ import Prism from 'prismjs';
 import '@/prism/plugins/line-highlight/prism-line-highlight';
 import '@/prism/plugins/line-highlight/prism-line-highlight.css';
 import { unrefElement } from '@vueuse/core';
+import IconTimes from '@primeicons/vue/times';
 
 const emit = defineEmits(['pasteNew']);
 const model = defineModel({ default: '' });
@@ -287,13 +288,14 @@ Prism.languages.url = Prism.languages.uri;
 
 <template>
 	<div class="relative">
-		<Button outlined id="clearbutton" icon="pi pi-times" class="p-1 w-0" v-show="input" @click="ClearInput"></Button>
+		<Button outlined id="clearbutton" class="px-1! py-0!" v-show="input" @click="ClearInput">
+			<IconTimes :size="22"/>
+		</Button>
 		<div>
 			<div v-if="errorMessage" inert class="error-message">
 				<span>{{ errorMessage }}</span>
 			</div>
 			<Textarea
-				class="shadow-2"
 				:class="{ 'language-json': isJson, 'language-url': isUrl }"
 				id="editing"
 				ref="editing"
@@ -308,7 +310,7 @@ Prism.languages.url = Prism.languages.uri;
 			>
 			</Textarea>
 			<pre id="highlighting" inert ref="highlighting">
-				<code id="highlighting-content" ref="highlighting-content"></code>
+				<code ref="highlighting-content"></code>
 			</pre>
 		</div>
 	</div>
@@ -318,10 +320,17 @@ Prism.languages.url = Prism.languages.uri;
 
 <style scoped>
 textarea {
+	margin-top: 0 !important;
 	resize: both;
 	width: min(55rem, 100%);
 	min-height: 3rem;
 	word-break: break-all;
+}
+
+#highlighting {
+	border: 1px solid transparent; /* same border as textarea */
+	z-index: 0;
+	visibility: hidden;
 }
 
 #clearbutton {
@@ -334,7 +343,7 @@ textarea {
 
 .error-message {
 	position: absolute;
-	top: 0;
+	top: -0.5rem;
 	left: 0rem;
 	font-size: 1rem;
 	width: min(55rem, 100%);
@@ -344,7 +353,7 @@ textarea {
 	margin-right: 3.5rem;
 	background-color: #ffdddd;
 	border: 2px solid red;
-	padding: 1px 5px;
+	padding: 0px 5px;
 	float: right;
 }
 .my-app-dark .error-message > span {
@@ -355,11 +364,12 @@ textarea {
 #editing,
 #highlighting {
 	/* Both elements need the same text and space styling so they are directly on top of each other */
-	margin-top: 0.25rem;
-	padding: 10px;
+	margin-top: 0.1rem;
+	padding: 6px;
 	width: min(55rem, 100%);
 	height: 150px;
 }
+
 #editing,
 #highlighting,
 #highlighting * {
@@ -382,11 +392,6 @@ textarea {
 
 #editing {
 	z-index: 1;
-}
-#highlighting {
-	z-index: 0;
-	visibility: hidden;
-	/* background-color: red; */
 }
 
 #editing[class*='language-'] + #highlighting {

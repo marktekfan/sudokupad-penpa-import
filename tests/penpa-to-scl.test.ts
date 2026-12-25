@@ -5,13 +5,14 @@ import { PenpaToSclConverter } from '../src/penpa-to-scl.ts';
 import { square6x6_solvable_sudoku_nosol } from './test-puzzles.ts';
 import { sudoku4x4_outside_features_on_all_sides } from './test-puzzles.ts';
 
+import '../src/types/global.d.ts';
+
 /*
 TODO: to simplify matching check this link:
 https://medium.com/@joelmalone/a-custom-deep-partial-match-on-any-item-in-an-array-matcher-for-jest-f77caaf49d33
 */
 
 describe('Penpa to SCL converter', () => {
-
 	test('6x6 sudoku to convert to 6x6 cells with 6x6 regions', () => {
 		var flags = new ConverterFlags().getFlagValuesUnsafe();
 
@@ -87,7 +88,7 @@ describe('Penpa to SCL converter', () => {
 						[3, 5],
 					],
 				}),
-			])
+			]),
 		);
 
 		expect(scl.cages!).toEqual(expect.arrayContaining([expect.objectContaining({ value: expect.stringMatching(/^title\w*:/i) })]));

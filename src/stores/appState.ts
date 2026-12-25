@@ -51,5 +51,7 @@ export const useAppState = defineStore('AppState', () => {
 
 		converterTargets,
 		addConverterTarget,
+
+		scrolled: ref(false),
 	};
 });

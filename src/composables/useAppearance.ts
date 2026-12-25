@@ -6,8 +6,8 @@ import { usePreferredDark, useStorage } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import type { BasicColorMode, BasicColorSchema } from '@vueuse/core/index.cjs';
 
-import { updatePreset } from '@primevue/themes';
-import { palette } from '@primevue/themes';
+import { updatePreset } from '@primeuix/themes';
+import { palette } from '@primeuix/themes';
 
 export const appearenceIcon = ref('');
 
