@@ -27,9 +27,21 @@ const reCtc = /(?:^\s*(http[s]?:\/\/)?(app.crackingthecryptic.com|([a-z]+\.)?sud
 const reFPuzPrefix = /^(fpuz(?:zles)?)(.*)/;
 const stripFPuzPrefix = (fpuzzle: string) => fpuzzle.replace(reFPuzPrefix, '$2');
 
+function saveZip(puzzle: SclPuzzle | string) {
+	if (typeof puzzle !== 'string') {
+		puzzle = JSON.stringify(puzzle);
+	}
+	try {
+		const { zip } = SP_PuzzleZipper;
+		return zip(puzzle);
+	} catch {
+		// In case of 'Prop mapping collission' due to manual metadata edits, just return the original puzzle
+		return puzzle;
+	}
+}
+
 function encodeSCLPuzzle(puzzle: SclPuzzle | string, settings?: Dictionary) {
-	const { zip } = SP_PuzzleZipper;
-	return addSettingsToPuzzleId('scl' + SP_loadFPuzzle.compressPuzzle(zip(puzzle)), settings);
+	return addSettingsToPuzzleId('scl' + SP_loadFPuzzle.compressPuzzle(saveZip(puzzle)), settings);
 }
 
 export function puzzleToPuzzleId(puzzle: any): string {
