@@ -48,7 +48,7 @@ export const PuzzleZipper = (() => {
 					delete o[key];
 					key = map[key];
 				}
-				else if (revMap[key] !== undefined) {
+				else if (revMap?.[key] !== undefined) {
 					throw new Error('Prop mapping collission: ' + key + ' is a reserved key and cannot be remapped');
 				}
 				mapProps(o[key], map, revMap);
