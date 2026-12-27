@@ -37,8 +37,8 @@ export const PuzzleZipper = (() => {
 		}
 		return o;
 	};
-	const mapProps = (o, map) => {
-		if (Array.isArray(o)) o.forEach(v => mapProps(v, map));
+	const mapProps = (o, map, revMap) => {
+		if (Array.isArray(o)) o.forEach(v => mapProps(v, map, revMap));
 		else if (o !== null && typeof o === 'object') {
 			Object.keys(o).forEach(key => {
 				if (map[key] !== undefined) {
@@ -48,7 +48,10 @@ export const PuzzleZipper = (() => {
 					delete o[key];
 					key = map[key];
 				}
-				mapProps(o[key], map);
+				else if (revMap[key] !== undefined) {
+					throw new Error('Prop mapping collission: ' + key + ' is a reserved key and cannot be remapped');
+				}
+				mapProps(o[key], map, revMap);
 			});
 		}
 		return o;
@@ -80,7 +83,9 @@ export const PuzzleZipper = (() => {
 		clearEmptyArrays(zipped);
 		if (Array.isArray(zipped.foglight) && zipped.foglight.length === 0) return JSON.stringify(zipped); // ML
 
-		mapProps(zipped, propMap);
+		const revMap = {};
+		Object.keys(propMap).forEach(key => (revMap[propMap[key]] = key));
+		mapProps(zipped, propMap, revMap);
 		mapValues(zipped, v => {
 			//if (typeof v === 'string' && v !== 'NaN' && String(parseInt(v)) === v) v = parseInt(v);
 			if (typeof v === 'string' && String(parseInt(v)) === v && v !== 'NaN') v = parseInt(v); // ML
