@@ -1,19 +1,19 @@
 import { PenpaTools, type ReduceSurfacesPredicate } from './penpa-tools.js';
 import { PenpaSymbol } from './penpa-symbol.js';
 import { Color, set_surface_style, set_line_style } from './penpa-style.js';
-import { md5Digest } from './sudokupad/utilities.js';
+import { md5Digest } from '../sudokupad/utilities.js';
 import { Ctx, DrawingContext } from './penpa-drawingcontext.js';
 import { PenpaRegions } from './penpa-regions.js';
-import { PenpaLoader } from './penpa-loader/penpa-loader.js';
+import { PenpaLoader } from '../penpa/penpa-loader.js';
 import tinycolor from 'tinycolor2';
 import { getPuSolution } from './penpa-solution.js';
 import { PenpaPostProcess, type PuInfo } from './penpa-postprocess.js';
-import { ConverterFlags, type FlagValues } from './converter-flags.js';
-import type { CellFeature, LineFeature, NumberFeature, PenpaPuzzle, Pu_qa } from './penpa-loader/penpa-puzzle.js';
-import { SclPuzzle } from './sclpuzzle.js';
-import type { SclCage, SclFeature } from './sclpuzzle.js';
+import { ConverterFlags, type FlagValues } from '../converter-flags.js';
+import type { CellFeature, LineFeature, NumberFeature, PenpaPuzzle, Pu_qa } from '../penpa/penpa-puzzle.js';
+import { SclPuzzle } from '../sclpuzzle.js';
+import type { SclCage, SclFeature } from '../sclpuzzle.js';
 import type { WayPointLine } from './penpa-tools.js';
-import { setPuzzleSetting } from './puzzle-settings.js';
+import { setPuzzleSetting } from '../puzzle-settings.js';
 
 //let _rnd = 0; // static random seed
 

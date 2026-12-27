@@ -1,8 +1,8 @@
 import { loadFPuzzle as SP_loadFPuzzle } from './sudokupad/fpuzzlesdecoder';
 import { PuzzleZipper as SP_PuzzleZipper } from './sudokupad/puzzlezipper';
 import { PuzzleLoader as SP_PuzzleLoader } from './sudokupad/puzzleloader';
-import { PenpaToSclConverter } from './penpa-to-scl';
-import { PenpaLoader } from './penpa-loader/penpa-loader';
+import { PenpaToSclConverter } from './penpa-converter/penpa-to-scl';
+import { PenpaLoader } from './penpa/penpa-loader';
 import { SclPuzzle } from './sclpuzzle';
 import { expandTinyUrlAsync } from './tinyurl';
 import { ConverterError } from './converter-error';

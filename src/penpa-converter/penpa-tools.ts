@@ -1,6 +1,6 @@
 import tinycolor from 'tinycolor2';
 import { type PuInfo } from './penpa-postprocess';
-import { type PenpaPuzzle } from './penpa-loader/penpa-puzzle';
+import { type PenpaPuzzle } from '../penpa/penpa-puzzle';
 
 export interface WayPointLine {
 	wayPoints: RC[];
