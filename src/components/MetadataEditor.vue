@@ -1,31 +1,26 @@
 <script setup lang="ts">
 import type { MetadataState } from '@/edit-metadata';
-import { ref, useTemplateRef, watch } from 'vue';
-import AddNewSetting from './AddNewSetting.vue';
+import { ref, watch } from 'vue';
 import { computed } from '@vue/reactivity';
-import type { MultiSelectMethods } from 'primevue/multiselect';
 import IconTimes from '@primeicons/vue/times';
+import EditPuzzleSettings from './EditPuzzleSettings.vue';
 
 const model = defineModel<MetadataState>({ default: () => ({}) as MetadataState });
 const emit = defineEmits<{
 	update: [value: MetadataState]; // named tuple syntax
 }>();
 
-const selectionLimit = 10;
 const defaultSettings = ['conflictchecker=0', 'nogrid=1', 'dashedgrid=1', 'toolletter=1', 'toolpen=1', 'arrowsabovelines=1', 'arrowsabovelines=0'];
 const availableSettings = ref([] as string[]);
 const selectedSettings = ref<string[]>([]);
 
-const multiselect = useTemplateRef<MultiSelectMethods>('multiselect');
-
 function addSetting(setting: string) {
 	if (!availableSettings.value.includes(setting)) availableSettings.value.push(setting);
 	if (!selectedSettings.value.includes(setting)) selectedSettings.value.push(setting);
-	multiselect.value?.hide();
 }
 
-const isVisible = computed(() => model.value.dialogVisible);
-watch(isVisible, visible => {
+const isDialogVisible = computed(() => model.value.dialogVisible);
+watch(isDialogVisible, visible => {
 	if (!visible) return;
 	//
 	// initialize
@@ -70,6 +65,8 @@ function saveClick() {
 function close() {
 	model.value.dialogVisible = false;
 }
+
+//const attempted = ref(false);
 </script>
 
 <template>
@@ -99,22 +96,7 @@ function close() {
 			</div>
 			<div class="flex flex-col">
 				<label for="rules">Puzzle Settings</label>
-				<MultiSelect
-					id="settings"
-					ref="multiselect"
-					class="w-[60%]"
-					v-model="selectedSettings"
-					xdisplay="chip"
-					:selectionLimit="selectionLimit"
-					:options="availableSettings"
-					placeholder="Puzzle Settings"
-				>
-					<template #footer>
-						<div class="p-3 flex justify-between">
-							<AddNewSetting :disabled="selectedSettings.length >= selectionLimit" @newsetting="addSetting" />
-						</div>
-					</template>
-				</MultiSelect>
+				<EditPuzzleSettings :availableSettings="availableSettings" v-model:selectedSettings="selectedSettings" :addSetting="addSetting" />
 			</div>
 		</section>
 		<template #footer>
