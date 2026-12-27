@@ -283,7 +283,7 @@ function PasteNew(_: any) {
 
 <style scoped>
 #appmain {
-	max-width: min(55rem, 100%);
+	max-width: min(var(--app-width, 70rem), 100%);
 }
 
 .p-select {

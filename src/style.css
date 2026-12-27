@@ -56,3 +56,7 @@ html {
 .p-toast {
 	right: max(20px, 100% - 80rem) !important;
 }
+
+:root {
+	--app-width: 70rem;
+}

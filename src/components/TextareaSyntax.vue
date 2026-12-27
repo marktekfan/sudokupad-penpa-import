@@ -319,10 +319,14 @@ Prism.languages.url = Prism.languages.uri;
 <!-- ====================================================================== -->
 
 <style scoped>
+:deep() {
+	--textarea-width: var(--app-width, 70rem);
+}
+
 textarea {
 	margin-top: 0 !important;
 	resize: both;
-	width: min(55rem, 100%);
+	width: min(var(--textarea-width), 100%);
 	min-height: 3rem;
 	word-break: break-all;
 }
@@ -336,7 +340,7 @@ textarea {
 #clearbutton {
 	position: absolute;
 	top: 0.5rem;
-	left: min(55rem, 100%);
+	left: min(var(--textarea-width), 100%);
 	translate: -2.5rem;
 	z-index: 2;
 }
@@ -346,7 +350,7 @@ textarea {
 	top: -0.5rem;
 	left: 0rem;
 	font-size: 1rem;
-	width: min(55rem, 100%);
+	width: min(var(--textarea-width), 100%);
 	z-index: 2;
 }
 .error-message > span {
@@ -366,7 +370,7 @@ textarea {
 	/* Both elements need the same text and space styling so they are directly on top of each other */
 	margin-top: 0.1rem;
 	padding: 6px;
-	width: min(55rem, 100%);
+	width: min(var(--textarea-width), 100%);
 	height: 150px;
 }
 
